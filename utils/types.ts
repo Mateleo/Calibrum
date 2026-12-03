@@ -1,4 +1,4 @@
-import type { Account, LpUpdate, LpUpdateS142, Player } from "@prisma/client"
+import type { Account, LpUpdateS142, Player } from "@prisma/client"
 
 export type PlayerWithAccountsReponse = PlayerResponse & {
   accounts: AccountWithLpUpdatesResponse[]

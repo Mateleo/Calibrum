@@ -1,7 +1,0 @@
-{
-  "plugins": ["prettier-plugin-tailwindcss"],
-  "semi": false,
-  "printWidth": 120,
-  "trailingComma": "none",
-  "tailwindStylesheet": "./assets/css/app.css"
-}

@@ -74,7 +74,8 @@ function useScrollspy(sectionIds: Ref<string[]>) {
       (entries) => {
         entries.forEach((entry) => {
           const id = entry.target.id
-          entry.isIntersecting ? entriesMap.set(id, entry) : entriesMap.delete(id)
+          if (entry.isIntersecting) entriesMap.set(id, entry)
+          else entriesMap.delete(id)
         })
 
         const visibleEntries = Array.from(entriesMap.values())
