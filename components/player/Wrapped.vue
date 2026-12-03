@@ -67,6 +67,7 @@ const tone = (top: number | null) =>
             </p>
             <h2 class="mt-1 text-3xl font-bold break-words md:text-4xl">{{ w.name }}</h2>
           </div>
+          <PixelSnowman class="hidden w-14 shrink-0 self-end md:ml-auto md:block" />
           <div class="tile md:max-w-sm">
             <span class="eyebrow">Ton profil de l'année</span>
             <span class="text-xl font-bold text-[#08bcd5]">{{ w.persona.title }}</span>
@@ -224,12 +225,71 @@ const tone = (top: number | null) =>
         </div>
       </section>
 
+      <!-- Twin -->
+      <section v-if="w.twin" class="reveal card">
+        <SnowCap />
+        <PixelCat class="absolute! -top-9 right-6 z-10 w-9" />
+        <p class="eyebrow">Chapitre 04</p>
+        <h3 class="title mb-3">Ton jumeau Calibrum</h3>
+        <div class="grid gap-2 md:grid-cols-5">
+          <NuxtLink
+            :to="`/player/${encodeURIComponent(w.twin.name)}?tab=wrapped`"
+            class="tile items-center justify-center gap-2! py-5! text-center transition-colors hover:bg-white/[0.07] md:col-span-2"
+          >
+            <span class="text-sm text-white/50">{{ w.name }} &amp;</span>
+            <strong class="text-2xl">{{ w.twin.name }}</strong>
+            <span class="text-4xl font-bold text-[#08bcd5]">{{ w.twin.match }}%</span>
+            <span class="eyebrow">de ressemblance</span>
+          </NuxtLink>
+          <div class="flex flex-col gap-2 md:col-span-3">
+            <div v-if="w.twin.shared.length" class="tile flex-row! items-center gap-3!">
+              <div class="flex -space-x-2">
+                <NuxtImg
+                  v-for="c in w.twin.shared"
+                  :key="c.id"
+                  :src="icon(c.id)"
+                  :alt="c.name"
+                  sizes="36px"
+                  format="webp"
+                  class="size-9 rounded-full ring-2 ring-[#22262b]"
+                />
+              </div>
+              <span class="text-sm text-white/70">
+                Vous jouez tous les deux
+                <strong class="text-white">{{ w.twin.shared.map((c) => c.name).join(", ") }}</strong>
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="tile">
+                <span class="eyebrow">Son profil</span>
+                <strong>{{ w.twin.persona }}</strong>
+              </div>
+              <div class="tile">
+                <span class="eyebrow">Sa saison</span>
+                <strong>{{ fr(w.twin.games) }} games · {{ fr(w.twin.winrate) }}%</strong>
+              </div>
+            </div>
+            <div class="tile">
+              <span class="text-sm text-white/70">
+                <template v-if="w.twin.sameTime">
+                  Et vous lancez vos games au même moment : surtout
+                  <strong class="text-white">{{ w.twin.sameTime }}</strong>.
+                </template>
+                <template v-else
+                  >Par contre, vous ne jouez pas aux mêmes heures. Vous ne vous croiserez jamais en file.</template
+                >
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- Ranking -->
       <section class="reveal card">
         <SnowCap />
         <header class="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
-            <p class="eyebrow">Chapitre 04</p>
+            <p class="eyebrow">Chapitre 05</p>
             <h3 class="title">Ta place sur Calibrum</h3>
           </div>
         </header>
@@ -253,9 +313,10 @@ const tone = (top: number | null) =>
         </div>
       </section>
 
-      <p class="reveal py-2 text-center text-sm text-white/40">
+      <div class="reveal flex items-center justify-center gap-3 py-2 text-center text-sm text-white/40">
+        <PixelCat class="w-7" />
         Merci d'avoir grindé avec Calibrum en {{ w.year }}. Rendez-vous en {{ w.year + 1 }} ❄️
-      </p>
+      </div>
     </div>
   </div>
 </template>
