@@ -19,14 +19,7 @@ Côté champions, le podium de l'asso est assez savoureux : **Naafiri** arrive e
 
 Comme promis l'an dernier, le Wrapped revient ! Sur chaque page joueur, un nouvel onglet **Wrapped 2026** (avec son petit ❄) vous attend, et une bannière vous y emmène aussi directement. Il reste disponible tout au long de décembre et de janvier. Pour partager le vôtre, le lien est tout simple : `/player/<pseudo>?tab=wrapped`.
 
-Le Wrapped ne prend en compte que vos parties de la saison 16. Tout commence par votre **profil de l'année** : êtes-vous plutôt **Le Grimpeur**, **Le One-Trick**, **Le Marathonien**, **Le Noctambule**, **L'Intouchable**, **Le Caméléon**, **L'Inarrêtable**, **Le Régulier** ou **Le Touriste** ? Il est accompagné de vos stats clés, puis la suite se découpe en quatre chapitres :
-
-- **Chapitre 1 : votre année mois par mois.** Le nombre de parties jouées chaque mois, votre journée la plus chargée, votre meilleure journée en LP, et la part de vos parties lancées après minuit.
-- **Chapitre 2 : vos champions.** Votre top 5, avec les splash arts, le winrate et le KDA de chacun.
-- **Chapitre 3 : vos moments forts.** Votre partie de l'année (celle avec le meilleur KDA), vos plus longues séries de victoires et de défaites, le total de vos kills, morts et assists, et votre meilleur rang de la saison.
-- **Chapitre 4 : le classement Calibrum.** Votre position parmi tous les joueurs (rang et top %) sur le nombre de parties, le winrate, le KDA, les LP nets, le peak, la série de victoires, la taille du pool de champions et les kills. Il faut au moins 20 parties pour y figurer.
-
-Au passage, j'ai corrigé ce qui clochait l'an dernier : les dodges ne comptent plus comme des parties ni comme des défaites, et le KDA est désormais calculé correctement. Et plutôt qu'une photo figée prise à un instant donné, les stats sont maintenant calculées en direct : votre Wrapped continue d'évoluer tant que vous jouez.
+Le Wrapped ne prend en compte que vos parties de la saison 16. Tout commence par votre **profil de l'année** : êtes-vous plutôt **Le Grimpeur**, **Le One-Trick**, **Le Marathonien**, **Le Noctambule**, **L'Intouchable**, **Le Caméléon**, **L'Inarrêtable**, **Le Régulier** ou **Le Touriste** ? Il est accompagné de vos stats clés, et je vous laisse découvrir la suite !
 
 ## ❄️ Calibrum se met à l'heure d'hiver
 
