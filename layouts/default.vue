@@ -5,6 +5,7 @@ const { active: snow } = useSnow()
 <template>
   <div>
     <ClientOnly><SnowFall v-if="snow" /></ClientOnly>
+    <WrappedBanner />
     <LazyHeader />
     <main class="pb-[50px]">
       <slot />

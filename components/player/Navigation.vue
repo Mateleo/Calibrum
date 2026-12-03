@@ -1,28 +1,21 @@
 <script lang="ts" setup>
-import { ref } from "vue"
-const emit = defineEmits<{ change: [value: string] }>()
-
-const selected = ref("accounts")
+const selected = defineModel<string>({ default: "accounts" })
 
 const tabs = [
   { label: "ACCOUNTS", value: "accounts" },
-  { label: "CHAMPION DNA", value: "champions" }
-  // { label: "2025 WRAPPED", value: "wrapped2025" }
+  { label: "CHAMPION DNA", value: "champions" },
+  ...(isWrappedSeason() ? [{ label: `❄ WRAPPED ${WRAPPED_YEAR}`, value: "wrapped" }] : [])
 ]
-
-function selectTab(value: string) {
-  selected.value = value
-  emit("change", value)
-}
 </script>
 
 <template>
-  <nav class="flex h-[40px] gap-2 text-sm">
+  <nav class="flex h-[40px] gap-2 overflow-x-auto text-sm whitespace-nowrap">
     <CommonNavButton
       v-for="tab in tabs"
       :key="tab.value"
       :active="selected === tab.value"
-      @click="selectTab(tab.value)"
+      :class="{ 'text-cyan-100': tab.value === 'wrapped' }"
+      @click="selected = tab.value"
     >
       {{ tab.label }}
     </CommonNavButton>
