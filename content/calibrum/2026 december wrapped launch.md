@@ -23,8 +23,6 @@ Le Wrapped ne prend en compte que vos parties de la saison 16. Tout commence par
 
 ![Calibrum Wrapped 2026](/content/img/wrapped2026-hero.webp)
 
-![Tes champions](/content/img/wrapped2026-champions.webp)
-
 Petite nouveauté dont je suis assez fier : votre **jumeau Calibrum**. C'est le joueur de l'asso dont la saison ressemble le plus à la vôtre : mêmes champions, mêmes horaires de jeu, même winrate. Allez voir qui c'est, et allez lui dire bonjour sur le Discord. 👯
 
 ![Ton jumeau Calibrum](/content/img/wrapped2026-twin.webp)
