@@ -18,7 +18,7 @@
       <nav class="flex flex-col md:col-span-3 md:ml-auto md:px-4">
         <NuxtLink
           to="/blog"
-          class="-mt-1 flex grow items-center gap-1 whitespace-nowrap border-b-[4px] border-transparent pt-[6px] text-xs font-semibold transition-colors ease-in hover:border-cyan-300 sm:text-base"
+          class="-mt-1 flex grow items-center gap-1 border-b-[4px] border-transparent pt-[6px] text-xs font-semibold whitespace-nowrap transition-colors ease-in hover:border-cyan-300 sm:text-base"
         >
           <span class="relative mr-1 flex size-2">
             <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-sky-400 opacity-75"></span>

@@ -55,7 +55,7 @@ const isSpecialPlayer = ref(false)
       </span>
       <div
         v-if="isSpecialPlayer"
-        class="absolute left-1/2 top-8 hidden -translate-x-1/2 whitespace-nowrap rounded-lg bg-[#22262b] p-4 text-sm font-medium shadow-xl group-hover:block"
+        class="absolute top-8 left-1/2 hidden -translate-x-1/2 rounded-lg bg-[#22262b] p-4 text-sm font-medium whitespace-nowrap shadow-xl group-hover:block"
       >
         A gagné la Gamers Assembly 2025
       </div>

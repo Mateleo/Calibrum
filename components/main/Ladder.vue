@@ -80,10 +80,10 @@ watch(players, (newPlayers) => {
                   :src="`img/new_emblems/${player.Account[0].tier?.toLocaleLowerCase() ?? 'silver'}.png`"
                   :alt="`${player.Account[0].tier ?? 'Unranked'} rank emblem`"
                 />
-                <p v-if="player.Account[0].rank" class="text-md text-center font-semibold leading-none">
+                <p v-if="player.Account[0].rank" class="text-md text-center leading-none font-semibold">
                   {{ player.Account[0].rank }} - {{ player.Account[0].LP }}
                 </p>
-                <p v-else class="text-md text-center font-semibold leading-none">Unranked</p>
+                <p v-else class="text-md text-center leading-none font-semibold">Unranked</p>
               </div>
             </div>
           </div>

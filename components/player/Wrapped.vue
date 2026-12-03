@@ -92,7 +92,7 @@ const formatStatValue = (value: string | number) => {
     <!-- Loading State -->
     <div v-if="pending" class="relative z-10 flex h-screen w-full flex-col items-center justify-center gap-4">
       <div class="size-12 animate-spin rounded-full border-2 border-neutral-800 border-t-white"></div>
-      <p class="animate-pulse text-sm font-medium uppercase tracking-widest text-neutral-500">Analyse des données...</p>
+      <p class="animate-pulse text-sm font-medium tracking-widest text-neutral-500 uppercase">Analyse des données...</p>
     </div>
 
     <!-- Error State -->
@@ -120,7 +120,7 @@ const formatStatValue = (value: string | number) => {
               <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
               <span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
             </span>
-            <span class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-400">Wrapped 2025</span>
+            <span class="text-xs font-bold tracking-[0.2em] text-neutral-400 uppercase">Wrapped 2025</span>
           </div>
 
           <!-- Title -->
@@ -129,7 +129,7 @@ const formatStatValue = (value: string | number) => {
           </h1>
 
           <!-- Subtitle -->
-          <p class="mx-auto max-w-2xl text-xl font-light leading-relaxed text-neutral-400">
+          <p class="mx-auto max-w-2xl text-xl leading-relaxed font-light text-neutral-400">
             Les stats sont là ! Ton année 2025 sur la faille avec Calibrum
           </p>
         </div>
@@ -152,10 +152,10 @@ const formatStatValue = (value: string | number) => {
               <Icon :name="getCategoryIcon(key as string)" class="size-6" />
             </div>
             <div>
-              <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-neutral-500">
+              <span class="mb-1 block text-xs font-bold tracking-wider text-neutral-500 uppercase">
                 Chapitre 0{{ index + 1 }}
               </span>
-              <h2 class="text-3xl font-bold capitalize tracking-tight text-white">{{ category.label }}</h2>
+              <h2 class="text-3xl font-bold tracking-tight text-white capitalize">{{ category.label }}</h2>
             </div>
           </div>
 
@@ -168,7 +168,7 @@ const formatStatValue = (value: string | number) => {
             >
               <!-- Top Row: Label & Rank Badge -->
               <div class="mb-8 flex items-start justify-between">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-neutral-400">
+                <h3 class="text-sm font-bold tracking-wider text-neutral-400 uppercase">
                   {{ stat.nom }}
                 </h3>
                 <span
@@ -189,7 +189,7 @@ const formatStatValue = (value: string | number) => {
                   <div class="mb-2 text-3xl font-bold tracking-tighter text-white md:text-4xl">
                     {{ formatStatValue(stat.valeur) }}
                   </div>
-                  <p class="max-w-[200px] text-sm font-medium leading-relaxed text-neutral-500">
+                  <p class="max-w-[200px] text-sm leading-relaxed font-medium text-neutral-500">
                     {{ stat.message }}
                   </p>
                 </div>
