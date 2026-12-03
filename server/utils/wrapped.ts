@@ -170,13 +170,13 @@ type Summary = ReturnType<typeof summarize>
 
 /** Stats players are ranked on, with the sentence shown next to the rank. */
 const RANKED_STATS = [
-  { key: "games", label: "Parties jouées", pick: (s: Summary) => s.games },
-  { key: "winrate", label: "Taux de victoire", pick: (s: Summary) => s.winrate, suffix: "%" },
+  { key: "games", label: "Games jouées", pick: (s: Summary) => s.games },
+  { key: "winrate", label: "Winrate", pick: (s: Summary) => s.winrate, suffix: "%" },
   { key: "kda", label: "KDA", pick: (s: Summary) => s.kda },
   { key: "netLp", label: "LP nets", pick: (s: Summary) => s.netLp },
   { key: "peak", label: "Peak", pick: (s: Summary) => s.peak?.lpc ?? 0, display: (s: Summary) => s.peak?.label ?? "-" },
-  { key: "winStreak", label: "Série de victoires", pick: (s: Summary) => s.winStreak },
-  { key: "diversity", label: "Champions joués", pick: (s: Summary) => s.diversity },
+  { key: "winStreak", label: "Win streak", pick: (s: Summary) => s.winStreak },
+  { key: "diversity", label: "Champion pool", pick: (s: Summary) => s.diversity },
   { key: "kills", label: "Kills", pick: (s: Summary) => s.kills }
 ] as const
 
@@ -243,28 +243,32 @@ function twinOf(s: Summary, ranked: Summary[]) {
 
 function personaOf(s: Summary, top: Record<string, number>) {
   if (s.games < WRAPPED_MIN_GAMES)
-    return { key: "rookie", title: "Le Touriste", text: "Quelques games pour garder la main. 2027 sera ton année." }
+    return {
+      key: "rookie",
+      title: "Le Touriste",
+      text: "Quelques games pour pas perdre la main. 2027 sera l'année du tryhard."
+    }
   if (s.mainShare >= 45 && s.champions[0])
     return {
       key: "onetrick",
       title: "Le One-Trick",
-      text: `${s.mainShare.toLocaleString("fr-FR")}% de tes games sur ${s.champions[0].name}. La fidélité, ça paie.`
+      text: `${s.mainShare.toLocaleString("fr-FR")}% de tes games sur ${s.champions[0].name}. OTP assumé.`
     }
   if ((top.netLp ?? 100) <= 10)
-    return { key: "climber", title: "Le Grimpeur", text: "Tu fais partie de ceux qui ont le plus grimpé cette année." }
+    return { key: "climber", title: "Le Grimpeur", text: "Tu fais partie de ceux qui ont le plus grind cette année." }
   if ((top.kda ?? 100) <= 10)
-    return { key: "assassin", title: "L'Intouchable", text: "Un KDA que la faille n'est pas près d'oublier." }
+    return { key: "assassin", title: "L'Intouchable", text: "Un KDA de smurf. La Faille s'en souvient encore." }
   if ((top.games ?? 100) <= 10)
     return {
       key: "marathon",
       title: "Le Marathonien",
-      text: "Tu as passé plus de temps en file que la plupart des joueurs."
+      text: "Plus de temps en queue que la plupart des joueurs. Le grind ne s'arrête jamais."
     }
   if (s.nightShare >= 25)
     return {
       key: "night",
       title: "Le Noctambule",
-      text: `${s.nightShare.toLocaleString("fr-FR")}% de tes games après minuit. Les nuits sont longues.`
+      text: `${s.nightShare.toLocaleString("fr-FR")}% de tes games après minuit. Le « one more game » a encore frappé.`
     }
   if ((top.diversity ?? 100) <= 15)
     return { key: "chameleon", title: "Le Caméléon", text: "Un champion pool plus large que celui de ton jungler." }
@@ -272,7 +276,7 @@ function personaOf(s: Summary, top: Record<string, number>) {
     return {
       key: "resilient",
       title: "L'Inarrêtable",
-      text: `${s.lossStreak} défaites d'affilée, et tu as quand même relancé.`
+      text: `${s.lossStreak} loses d'affilée, et tu as quand même requeue.`
     }
   return { key: "steady", title: "Le Régulier", text: "Une année solide, game après game." }
 }

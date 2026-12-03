@@ -38,7 +38,7 @@ const loadWrapped = defineCachedFunction(
     )
     return Object.fromEntries([...wrapped].map(([name, recap]) => [name.toLowerCase(), recap]))
   },
-  { name: "wrapped-v2", maxAge: 60 * 60 * 6, swr: true, getKey: (year: number) => String(year) }
+  { name: "wrapped-v3", maxAge: 60 * 60 * 6, swr: true, getKey: (year: number) => String(year) }
 )
 
 export default defineEventHandler(async (event) => {

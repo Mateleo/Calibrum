@@ -77,8 +77,8 @@ const tone = (top: number | null) =>
         <dl class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
           <div
             v-for="stat in [
-              { label: 'Parties', value: w.games.toLocaleString('fr-FR') },
-              { label: 'Victoires', value: `${fr(w.winrate)}%` },
+              { label: 'Games', value: w.games.toLocaleString('fr-FR') },
+              { label: 'Winrate', value: `${fr(w.winrate)}%` },
               { label: 'LP nets', value: signed(w.netLp) },
               { label: 'Peak', value: w.peak?.label ?? '-' }
             ]"
@@ -119,17 +119,17 @@ const tone = (top: number | null) =>
         </div>
         <div class="mt-3 grid gap-2 md:grid-cols-3">
           <div v-if="w.busiestDay" class="tile">
-            <span class="eyebrow">Journée marathon</span>
+            <span class="eyebrow">Journée tryhard</span>
             <strong class="text-xl">{{ w.busiestDay.games }} games</strong>
             <span class="text-sm text-white/50">le {{ day(w.busiestDay.date) }}</span>
           </div>
           <div v-if="w.bestDay" class="tile">
-            <span class="eyebrow">Meilleure journée</span>
+            <span class="eyebrow">Best day</span>
             <strong class="text-xl text-emerald-300">{{ signed(w.bestDay.lp) }} LP</strong>
             <span class="text-sm text-white/50">le {{ day(w.bestDay.date) }}</span>
           </div>
           <div class="tile">
-            <span class="eyebrow">Après minuit</span>
+            <span class="eyebrow">Late night</span>
             <strong class="text-xl">{{ fr(w.nightShare) }}%</strong>
             <span class="text-sm text-white/50">de tes games entre 0h et 6h</span>
           </div>
@@ -181,7 +181,7 @@ const tone = (top: number | null) =>
       <section class="reveal card">
         <SnowCap />
         <p class="eyebrow">Chapitre 03</p>
-        <h3 class="title mb-3">Tes moments forts</h3>
+        <h3 class="title mb-3">Tes highlights</h3>
         <div class="grid gap-2 md:grid-cols-2">
           <div v-if="w.bestGame" class="tile flex-row! items-center gap-4! md:row-span-2">
             <NuxtImg
@@ -276,7 +276,7 @@ const tone = (top: number | null) =>
                   <strong class="text-white">{{ w.twin.sameTime }}</strong>.
                 </template>
                 <template v-else
-                  >Par contre, vous ne jouez pas aux mêmes heures. Vous ne vous croiserez jamais en file.</template
+                  >Par contre, vous ne jouez pas aux mêmes heures. Vous ne vous croiserez jamais en queue.</template
                 >
               </span>
             </div>
@@ -290,7 +290,7 @@ const tone = (top: number | null) =>
         <header class="mb-3 flex flex-wrap items-end justify-between gap-2">
           <div>
             <p class="eyebrow">Chapitre 05</p>
-            <h3 class="title">Ta place sur Calibrum</h3>
+            <h3 class="title">Ta place dans le leaderboard</h3>
           </div>
         </header>
         <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
@@ -308,7 +308,7 @@ const tone = (top: number | null) =>
               </div>
               <span class="text-xs text-white/40">Top {{ h.top }}%</span>
             </template>
-            <span v-else class="text-xs text-white/40">Pas classé (moins de 20 games)</span>
+            <span v-else class="text-xs text-white/40">Unranked (moins de 20 games)</span>
           </div>
         </div>
       </section>
