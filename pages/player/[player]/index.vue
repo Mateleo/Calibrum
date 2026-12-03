@@ -142,7 +142,7 @@ useSeoMeta({
 
         <PlayerChampionPool v-else-if="currentView === 'champions' && currentAccount" :account-id="currentAccount.id" />
 
-        <PlayerWrapped v-else-if="currentView === 'wrapped'" :player-name="playerName" class="mt-4" />
+        <PlayerWrapped v-else-if="currentView === 'wrapped'" :player-name="player.name" class="mt-4" />
       </div>
     </div>
 

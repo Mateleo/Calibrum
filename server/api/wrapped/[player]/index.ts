@@ -31,7 +31,7 @@ const loadWrapped = defineCachedFunction(
       players.map((p) => ({ name: p.name, role: p.role, updates: p.Account.flatMap((a) => a.LpUpdate) })),
       year
     )
-    return Object.fromEntries(wrapped)
+    return Object.fromEntries([...wrapped].map(([name, recap]) => [name.toLowerCase(), recap]))
   },
   { name: "wrapped", maxAge: 60 * 60 * 6, swr: true, getKey: (year: number) => String(year) }
 )
@@ -43,7 +43,8 @@ export default defineEventHandler(async (event) => {
     throw createError({ statusCode: 400, statusMessage: "Invalid year" })
   }
 
-  const wrapped = (await loadWrapped(year))[player]
+  const all = await loadWrapped(year)
+  const wrapped = Object.hasOwn(all, player.toLowerCase()) ? all[player.toLowerCase()] : undefined
   if (!wrapped) throw createError({ statusCode: 404, statusMessage: `No ${year} wrapped for ${player}` })
   return wrapped
 })

@@ -16,6 +16,7 @@ const CDRAGON = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-
 const icon = (id: number | null) => `${CDRAGON}/champion-icons/${id ?? -1}.png`
 const splash = (id: number) => `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`
 const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })
+const fr = (n: number) => n.toLocaleString("fr-FR")
 const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
 const busiest = computed(() => Math.max(1, ...(w.value?.months ?? [])))
 
@@ -81,7 +82,7 @@ const tone = (top: number | null) =>
             <div
               v-for="stat in [
                 { label: 'Parties', value: w.games.toLocaleString('fr-FR') },
-                { label: 'Victoires', value: `${w.winrate}%` },
+                { label: 'Victoires', value: `${fr(w.winrate)}%` },
                 { label: 'LP nets', value: signed(w.netLp) },
                 { label: 'Peak', value: w.peak?.label ?? '-' }
               ]"
@@ -132,7 +133,7 @@ const tone = (top: number | null) =>
           </div>
           <div class="tile">
             <span class="eyebrow">Après minuit</span>
-            <strong class="text-xl">{{ w.nightShare }}%</strong>
+            <strong class="text-xl">{{ fr(w.nightShare) }}%</strong>
             <span class="text-sm text-white/50">de tes games entre 0h et 6h</span>
           </div>
         </div>
@@ -152,7 +153,8 @@ const tone = (top: number | null) =>
               <span class="eyebrow text-cyan-100">Ton main de l'année</span>
               <h4 class="text-4xl font-bold">{{ w.champions[0].name }}</h4>
               <p class="mt-1 text-white/70">
-                {{ w.champions[0].games }} games · {{ w.champions[0].winrate }}% WR · {{ w.champions[0].kda }} KDA
+                {{ w.champions[0].games }} games · {{ fr(w.champions[0].winrate) }}% WR ·
+                {{ fr(w.champions[0].kda) }} KDA
               </p>
             </div>
           </article>
@@ -162,10 +164,10 @@ const tone = (top: number | null) =>
               <NuxtImg :src="icon(champ.id)" :alt="champ.name" sizes="40px" format="webp" class="size-10 rounded-lg" />
               <div class="flex grow flex-col">
                 <span class="font-semibold">{{ champ.name }}</span>
-                <span class="text-xs text-white/50">{{ champ.games }} games · {{ champ.kda }} KDA</span>
+                <span class="text-xs text-white/50">{{ champ.games }} games · {{ fr(champ.kda) }} KDA</span>
               </div>
               <span class="text-sm font-semibold" :class="champ.winrate >= 50 ? 'text-emerald-300' : 'text-rose-300'">
-                {{ champ.winrate }}%
+                {{ fr(champ.winrate) }}%
               </span>
             </li>
             <li class="tile">
@@ -194,7 +196,7 @@ const tone = (top: number | null) =>
               <span class="eyebrow">Ta game de l'année</span>
               <strong class="text-3xl">{{ w.bestGame.kill }}/{{ w.bestGame.death }}/{{ w.bestGame.assist }}</strong>
               <span class="text-sm text-white/50">
-                {{ w.bestGame.championName }} · {{ w.bestGame.kda }} KDA · {{ day(w.bestGame.date) }}
+                {{ w.bestGame.championName }} · {{ fr(w.bestGame.kda) }} KDA · {{ day(w.bestGame.date) }}
               </span>
             </div>
           </div>
@@ -218,7 +220,7 @@ const tone = (top: number | null) =>
               <strong class="text-white">{{ w.kills.toLocaleString("fr-FR") }}</strong> kills,
               <strong class="text-white">{{ w.deaths.toLocaleString("fr-FR") }}</strong> morts et
               <strong class="text-white">{{ w.assists.toLocaleString("fr-FR") }}</strong> assists, pour un KDA de
-              <strong class="text-cyan-200">{{ w.kda }}</strong>.
+              <strong class="text-cyan-200">{{ fr(w.kda) }}</strong>.
             </span>
           </div>
         </div>

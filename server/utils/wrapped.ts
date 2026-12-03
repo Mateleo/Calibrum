@@ -188,10 +188,10 @@ function personaOf(s: Summary, top: Record<string, number>) {
     return {
       key: "onetrick",
       title: "Le One-Trick",
-      text: `${s.mainShare}% de tes games sur ${s.champions[0].name}. La fidélité, ça paie.`
+      text: `${s.mainShare.toLocaleString("fr-FR")}% de tes games sur ${s.champions[0].name}. La fidélité, ça paie.`
     }
   if ((top.netLp ?? 100) <= 10)
-    return { key: "climber", title: "Le Grimpeur", text: "Personne n'a autant grimpé que toi cette année." }
+    return { key: "climber", title: "Le Grimpeur", text: "Tu fais partie de ceux qui ont le plus grimpé cette année." }
   if ((top.kda ?? 100) <= 10)
     return { key: "assassin", title: "L'Intouchable", text: "Un KDA que la faille n'est pas près d'oublier." }
   if ((top.games ?? 100) <= 10)
@@ -204,7 +204,7 @@ function personaOf(s: Summary, top: Record<string, number>) {
     return {
       key: "night",
       title: "Le Noctambule",
-      text: `${s.nightShare}% de tes games après minuit. Les nuits sont longues.`
+      text: `${s.nightShare.toLocaleString("fr-FR")}% de tes games après minuit. Les nuits sont longues.`
     }
   if ((top.diversity ?? 100) <= 15)
     return { key: "chameleon", title: "Le Caméléon", text: "Un champion pool plus large que celui de ton jungler." }
