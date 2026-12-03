@@ -128,3 +128,11 @@
     @apply bg-background text-foreground;
   }
 }
+
+/* Winter theme: a cold glow behind the page while the snow falls */
+html.snow body {
+  background:
+    radial-gradient(80rem 30rem at 50% -10rem, rgb(8 188 213 / 0.14), transparent 70%),
+    radial-gradient(60rem 24rem at 100% 110%, rgb(186 230 253 / 0.06), transparent 70%), #12171c;
+  background-attachment: fixed;
+}

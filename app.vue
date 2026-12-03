@@ -22,9 +22,12 @@ useSeoMeta({
   appleMobileWebAppTitle: "Calibrum 🌠"
 })
 
+const { active: snow } = useSnow()
+
 useHead({
   htmlAttrs: {
-    lang: "en"
+    lang: "en",
+    class: () => (snow.value ? "snow" : "")
   },
   bodyAttrs: {
     class: "dark bg-[#12171c]"
