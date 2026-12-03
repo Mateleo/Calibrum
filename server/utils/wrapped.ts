@@ -98,6 +98,7 @@ function summarize({ name, role, updates }: WrappedPlayerInput) {
   const months = Array.from({ length: 12 }, () => 0)
   const days = new Map<string, { games: number; lp: number }>()
   let nightGames = 0
+  const slots = Array.from({ length: 8 }, () => 0) // 3h slots, Paris time
   for (const u of games) {
     const day = parisDay.format(u.date)
     months[Number(day.slice(5, 7)) - 1]++
@@ -105,7 +106,9 @@ function summarize({ name, role, updates }: WrappedPlayerInput) {
     entry.games++
     entry.lp += u.lastUpdateDiff
     days.set(day, entry)
-    if (Number(parisHour.format(u.date)) < 6) nightGames++
+    const hour = Number(parisHour.format(u.date))
+    slots[Math.floor(hour / 3)]++
+    if (hour < 6) nightGames++
   }
   const busiestDay = [...days].reduce<[string, { games: number; lp: number }] | undefined>(
     (top, d) => (!top || d[1].games > top[1].games ? d : top),
@@ -157,7 +160,9 @@ function summarize({ name, role, updates }: WrappedPlayerInput) {
     bestDay: bestDay && bestDay[1].lp > 0 ? { date: bestDay[0], ...bestDay[1] } : null,
     winStreak: longestStreak(diffs, true),
     lossStreak: longestStreak(diffs, false),
-    nightShare: round(ratio(nightGames, games.length) * 100)
+    nightShare: round(ratio(nightGames, games.length) * 100),
+    /** Raw play profile used to find each player's twin; stripped from the response. */
+    profile: { champions, slots }
   }
 }
 
@@ -179,6 +184,61 @@ const RANKED_STATS = [
 function rankIn(value: number, sortedDesc: number[]) {
   const rank = sortedDesc.filter((v) => v > value).length + 1
   return { rank, top: rank === 1 ? 1 : Math.max(2, Math.ceil((rank / sortedDesc.length) * 100)) }
+}
+
+const cosine = (a: number[], b: number[]) => {
+  let dot = 0
+  let na = 0
+  let nb = 0
+  a.forEach((x, i) => {
+    dot += x * (b[i] ?? 0)
+    na += x * x
+    nb += (b[i] ?? 0) ** 2
+  })
+  return na && nb ? dot / Math.sqrt(na * nb) : 0
+}
+
+const SLOT_LABELS = ["la nuit", "la nuit", "le matin", "le matin", "l'après-midi", "l'après-midi", "le soir", "le soir"]
+
+/**
+ * How alike two players' seasons are, from 0 to 1: same champions (50%),
+ * same hours (30%) and same winrate (20%).
+ */
+function likeness(a: Summary, b: Summary) {
+  const ids = [...new Set([...a.profile.champions.keys(), ...b.profile.champions.keys()])]
+  const games = (s: Summary) => ids.map((id) => s.profile.champions.get(id)?.games ?? 0)
+  const champions = cosine(games(a), games(b))
+  const hours = cosine(a.profile.slots, b.profile.slots)
+  const winrate = Math.max(0, 1 - Math.abs(a.winrate - b.winrate) / 15)
+  return 0.5 * champions + 0.3 * hours + 0.2 * winrate
+}
+
+function twinOf(s: Summary, ranked: Summary[]) {
+  if (s.games < WRAPPED_MIN_GAMES) return null
+  const [best] = ranked
+    .filter((o) => o.name !== s.name)
+    .map((o) => ({ o, score: likeness(s, o) }))
+    .toSorted((x, y) => y.score - x.score)
+  if (!best) return null
+  const { o } = best
+  const shared = [...s.profile.champions.values()]
+    .filter((c) => o.profile.champions.has(c.id))
+    .toSorted(
+      (x, y) =>
+        Math.min(y.games, o.profile.champions.get(y.id)!.games) -
+        Math.min(x.games, o.profile.champions.get(x.id)!.games)
+    )
+    .slice(0, 3)
+    .map((c) => ({ id: c.id, name: c.name }))
+  const peakSlot = (x: Summary) => x.profile.slots.indexOf(Math.max(...x.profile.slots))
+  return {
+    name: o.name,
+    match: Math.round(best.score * 100),
+    winrate: o.winrate,
+    games: o.games,
+    shared,
+    sameTime: SLOT_LABELS[peakSlot(s)] === SLOT_LABELS[peakSlot(o)] ? SLOT_LABELS[peakSlot(s)] : null
+  }
 }
 
 function personaOf(s: Summary, top: Record<string, number>) {
@@ -224,22 +284,38 @@ export function computeWrapped(players: WrappedPlayerInput[], year: number) {
     RANKED_STATS.map((stat) => [stat.key, ranked.map(stat.pick).toSorted((a, b) => b - a)])
   )
 
+  const recaps = summaries.map((s) => {
+    const highlights = RANKED_STATS.map((stat) => {
+      const value = stat.pick(s)
+      return {
+        key: stat.key,
+        label: stat.label,
+        value:
+          "display" in stat
+            ? stat.display(s)
+            : `${value.toLocaleString("fr-FR")}${"suffix" in stat ? stat.suffix : ""}`,
+        ...(s.games >= WRAPPED_MIN_GAMES ? rankIn(value, datasets[stat.key]) : { rank: null, top: null })
+      }
+    })
+    const tops = Object.fromEntries(highlights.map((h) => [h.key, h.top ?? 100]))
+    return { s, highlights, persona: personaOf(s, tops) }
+  })
+  const personas = new Map(recaps.map((r) => [r.s.name, r.persona.title]))
+
   return new Map(
-    summaries.map((s) => {
-      const highlights = RANKED_STATS.map((stat) => {
-        const value = stat.pick(s)
-        return {
-          key: stat.key,
-          label: stat.label,
-          value:
-            "display" in stat
-              ? stat.display(s)
-              : `${value.toLocaleString("fr-FR")}${"suffix" in stat ? stat.suffix : ""}`,
-          ...(s.games >= WRAPPED_MIN_GAMES ? rankIn(value, datasets[stat.key]) : { rank: null, top: null })
+    recaps.map(({ s: { profile: _, ...stats }, highlights, persona }, i) => {
+      const twin = twinOf(recaps[i].s, ranked)
+      return [
+        stats.name,
+        {
+          year,
+          players: ranked.length,
+          ...stats,
+          persona,
+          twin: twin && { ...twin, persona: personas.get(twin.name)! },
+          highlights
         }
-      })
-      const tops = Object.fromEntries(highlights.map((h) => [h.key, h.top ?? 100]))
-      return [s.name, { year, players: ranked.length, ...s, persona: personaOf(s, tops), highlights }] as const
+      ] as const
     })
   )
 }
