@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@nuxt/content": "^3.17.0",
-    "@prisma/client": "6.3.0",
+    "@prisma/client": "6.19.3",
     "@tailwindcss/vite": "^4.3.5",
     "@vueuse/core": "^15.1.0",
     "chart.js": "^4.6.2",
@@ -45,7 +45,7 @@
     "oxfmt": "^0.81.0",
     "oxlint": "^1.96.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "prisma": "6.3.0",
+    "prisma": "6.19.3",
     "shadcn-nuxt": "2.9.0",
     "typescript": "^6.0.3",
     "vue-tsc": "^3.3.14"
