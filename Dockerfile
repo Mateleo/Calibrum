@@ -34,7 +34,6 @@ FROM node:24-bullseye AS runner
 WORKDIR /app
 
 COPY --from=builder --chown=node:node /app/.output ./.output
-COPY --from=builder --chown=node:node /app/data ./data
 COPY --from=builder --chown=node:node /app/prisma ./prisma
 
 # Expose the port that the application will run on
