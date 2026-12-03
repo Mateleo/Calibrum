@@ -26,7 +26,7 @@ const { data: lastGames } = await useFetch("/api/lastgames")
           >
             {{ game.name }}
           </NuxtLink>
-          <NuxtTime :datetime="game.date" relative class="text-sm text-white/40" locale="en-US" />
+          <NuxtTime :datetime="game.date" relative class="text-sm text-white/40" locale="fr-FR" />
         </div>
       </div>
       <CommonLpBadge :amount="game.lastUpdateDiff" />
