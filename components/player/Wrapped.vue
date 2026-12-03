@@ -66,7 +66,6 @@ const tone = (top: number | null) =>
               <Icon name="lucide:snowflake" class="size-3.5" /> Calibrum Wrapped {{ w.year }}
             </p>
             <h2 class="mt-1 text-3xl font-bold break-words md:text-4xl">{{ w.name }}</h2>
-            <p class="text-sm text-white/50">Ta saison sur la Faille, racontée par Calibrum.</p>
           </div>
           <div class="tile md:max-w-sm">
             <span class="eyebrow">Ton profil de l'année</span>
@@ -233,7 +232,6 @@ const tone = (top: number | null) =>
             <p class="eyebrow">Chapitre 04</p>
             <h3 class="title">Ta place sur Calibrum</h3>
           </div>
-          <p class="text-sm text-white/50">Comparé à {{ w.players }} joueurs avec au moins 20 games</p>
         </header>
         <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
           <div v-for="h in w.highlights" :key="h.key" class="tile">
