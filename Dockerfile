@@ -23,7 +23,7 @@ COPY . .
 # Generate Prisma client
 RUN pnpm exec prisma generate
 
-# Build the Nuxt 3 project
+# Build the Nuxt project
 RUN pnpm run build
 
 # Stage 2: Create the final, optimized image
@@ -44,5 +44,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
 
-# Command to start the Nuxt 3 application directly with Node
+# Command to start the Nuxt application directly with Node
 CMD [ "node", ".output/server/index.mjs" ]

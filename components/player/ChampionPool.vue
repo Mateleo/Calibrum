@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import dayjs from "dayjs"
-import relativeTime from "dayjs/plugin/relativeTime"
 import type { ChampionPoolResponse, ChampionStatResponse } from "~/utils/types"
-
-dayjs.extend(relativeTime)
 
 const props = defineProps<{ accountId: string }>()
 

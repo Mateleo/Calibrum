@@ -1,9 +1,6 @@
 <script lang="ts" setup>
 import dayjs from "dayjs"
-import relativeTime from "dayjs/plugin/relativeTime"
 import { type PlayerWithAccountsReponse } from "~/utils/types"
-
-dayjs.extend(relativeTime)
 
 const route = useRoute()
 const playerName = computed(() => route.params.player as string)
