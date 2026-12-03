@@ -23,9 +23,9 @@ importers:
       chart.js:
         specifier: ^4.5.0
         version: 4.5.0
-      chartjs-adapter-moment:
-        specifier: ^1.0.1
-        version: 1.0.1(chart.js@4.5.0)(moment@2.30.1)
+      chartjs-adapter-dayjs-4:
+        specifier: ^1.0.4
+        version: 1.0.4(chart.js@4.5.0)(dayjs@1.11.18)
       chartjs-chart-matrix:
         specifier: ^3.0.0
         version: 3.0.0(chart.js@4.5.0)
@@ -2385,11 +2385,12 @@ packages:
     resolution: {integrity: sha512-aYeC/jDgSEx8SHWZvANYMioYMZ2KX02W6f6uVfyteuCGcadDLcYVHdfdygsTQkQ4TKn5lghoojAsPj5pu0SnvQ==}
     engines: {pnpm: '>=8'}
 
-  chartjs-adapter-moment@1.0.1:
-    resolution: {integrity: sha512-Uz+nTX/GxocuqXpGylxK19YG4R3OSVf8326D+HwSTsNw1LgzyIGRo+Qujwro1wy6X+soNSnfj5t2vZ+r6EaDmA==}
+  chartjs-adapter-dayjs-4@1.0.4:
+    resolution: {integrity: sha512-yy9BAYW4aNzPVrCWZetbILegTRb7HokhgospPoC3b5iZ5qdlqNmXts2KdSp6AqnjkPAp/YWyHDxLvIvwt5x81w==}
+    engines: {node: '>=10'}
     peerDependencies:
-      chart.js: '>=3.0.0'
-      moment: ^2.10.2
+      chart.js: '>=4.0.1'
+      dayjs: ^1.9.7
 
   chartjs-chart-matrix@3.0.0:
     resolution: {integrity: sha512-lUWC1UaWkxGdG02dBJ5r1ppbSYB/uWmwAh11VEs7V3ZQItNCk4am+rmacwkgeb+SQeEj2hP9Qq4oGsUmPl/1lQ==}
@@ -3812,9 +3813,6 @@ packages:
   modern-tar@0.7.2:
     resolution: {integrity: sha512-TGG1ZRk1TAQ3neuZwahAHke3rKsSlro+ooMYtjh9sl2gGPVMLMuWiHgwC7im9T5bSM566RSo2Dko56ETgEvZcA==}
     engines: {node: '>=18.0.0'}
-
-  moment@2.30.1:
-    resolution: {integrity: sha512-uEmtNhbDOrWPFS+hdjFCBfy9f2YoyzRpwcl+DqpC6taX21FzsTLQVbMV/W7PzNSX6x/bhC1zA3c2UQ5NzH6how==}
 
   mrmime@2.0.1:
     resolution: {integrity: sha512-Y3wQdFg2Va6etvQ5I82yUhGdsKrcYox6p7FfL1LbK2J4V01F9TGlepTIhnK24t7koZibmg82KGglhA1XK5IsLQ==}
@@ -8189,10 +8187,10 @@ snapshots:
     dependencies:
       '@kurkle/color': 0.3.4
 
-  chartjs-adapter-moment@1.0.1(chart.js@4.5.0)(moment@2.30.1):
+  chartjs-adapter-dayjs-4@1.0.4(chart.js@4.5.0)(dayjs@1.11.18):
     dependencies:
       chart.js: 4.5.0
-      moment: 2.30.1
+      dayjs: 1.11.18
 
   chartjs-chart-matrix@3.0.0(chart.js@4.5.0):
     dependencies:
@@ -9914,8 +9912,6 @@ snapshots:
   mocked-exports@0.1.1: {}
 
   modern-tar@0.7.2: {}
-
-  moment@2.30.1: {}
 
   mrmime@2.0.1: {}
 
