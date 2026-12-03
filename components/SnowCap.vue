@@ -9,7 +9,7 @@ const { active } = useSnow()
     aria-hidden="true"
     viewBox="0 0 400 16"
     preserveAspectRatio="none"
-    class="pointer-events-none absolute -top-1.5 left-1.5 h-3 w-[calc(100%-0.75rem)] drop-shadow-[0_1px_2px_rgba(8,188,213,0.4)]"
+    class="pointer-events-none absolute -top-1.5 left-1.5 h-3 w-[calc(100%-0.75rem)]"
   >
     <path
       fill="#f2f9ff"
