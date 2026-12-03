@@ -178,7 +178,7 @@ const RANKED_STATS = [
 /** Rank 1 is the best; `top` is the share of ranked players at or above you. */
 function rankIn(value: number, sortedDesc: number[]) {
   const rank = sortedDesc.filter((v) => v > value).length + 1
-  return { rank, top: Math.max(1, Math.ceil((rank / sortedDesc.length) * 100)) }
+  return { rank, top: rank === 1 ? 1 : Math.max(2, Math.ceil((rank / sortedDesc.length) * 100)) }
 }
 
 function personaOf(s: Summary, top: Record<string, number>) {
