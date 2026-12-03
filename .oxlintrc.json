@@ -5,7 +5,16 @@
     "correctness": "error",
     "suspicious": "warn"
   },
-  "rules": {},
+  "rules": {
+    "no-unused-vars": [
+      "error",
+      {
+        "ignoreRestSiblings": true,
+        "caughtErrors": "none",
+        "argsIgnorePattern": "^_"
+      }
+    ]
+  },
   "env": {
     "builtin": true,
     "browser": true

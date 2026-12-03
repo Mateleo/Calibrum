@@ -30,7 +30,7 @@ export default defineCachedEventHandler(
     for (const account of allAccountsFiltered) {
       const accountWithPrediction = { ...account, prediction: 0 }
       console.log(`fetching ${account.name}`)
-      const prediction = await $fetch(`/api/AI/LPC/${account.id}`).catch((err) => [])
+      const prediction = await $fetch(`/api/AI/LPC/${account.id}`).catch(() => [])
       if (prediction.length > 0) {
         accountWithPrediction.prediction = Math.floor((prediction.at(-1) ?? 0) - (account.LpUpdate.at(-1)?.LPC ?? 0))
         allAccountsWithPrediction.push(accountWithPrediction)

@@ -1,4 +1,4 @@
-import { getPlayers, getPlayersWithLive } from "~/server/utils/players/players"
+import { getPlayersWithLive } from "~/server/utils/players/players"
 
 export default cachedEventHandler(
   async (_event) => {

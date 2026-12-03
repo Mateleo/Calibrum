@@ -23,7 +23,7 @@ export function getAccountByName(name: string, config?: Prisma.AccountFindFirstA
   })
 }
 
-export function getAccountById(id: string, config?: Prisma.AccountFindUniqueArgs) {
+export function getAccountById(id: string) {
   return prisma.account.findUnique({
     where: {
       id
@@ -252,18 +252,18 @@ function getLPC(tier: Tier, rank: Rank, LP: number) {
   }
 }
 
-enum TierLPC {
-  IRON = 0,
-  BRONZE = 400,
-  SILVER = 800,
-  GOLD = 1200,
-  PLATINUM = 1600,
-  EMERALD = 2000,
-  DIAMOND = 2400,
-  MASTER = 2800,
-  GRANDMASTER = 2800,
-  CHALLENGER = 2800
-}
+const TierLPC = {
+  IRON: 0,
+  BRONZE: 400,
+  SILVER: 800,
+  GOLD: 1200,
+  PLATINUM: 1600,
+  EMERALD: 2000,
+  DIAMOND: 2400,
+  MASTER: 2800,
+  GRANDMASTER: 2800,
+  CHALLENGER: 2800
+} as const
 
 enum RankLPC {
   IV = 0,
