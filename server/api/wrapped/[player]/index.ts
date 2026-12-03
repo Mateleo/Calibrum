@@ -1,3 +1,8 @@
+import type { Season } from "@prisma/client"
+
+/** Each wrapped covers the ranked season(s) of that year, not the calendar year. */
+const WRAPPED_SEASONS: Record<number, Season[]> = { 2024: ["S142", "S143"], 2025: ["S15"], 2026: ["S16"] }
+
 const loadWrapped = defineCachedFunction(
   async (year: number) => {
     const players = await prisma.player.findMany({
@@ -7,7 +12,7 @@ const loadWrapped = defineCachedFunction(
         Account: {
           select: {
             LpUpdate: {
-              where: { date: { gte: new Date(Date.UTC(year, 0, 1)), lt: new Date(Date.UTC(year + 1, 0, 1)) } },
+              where: { season: { in: WRAPPED_SEASONS[year] } },
               select: {
                 date: true,
                 lastUpdateDiff: true,
@@ -39,7 +44,7 @@ const loadWrapped = defineCachedFunction(
 export default defineEventHandler(async (event) => {
   const player = decodeURIComponent(getRouterParam(event, "player") ?? "")
   const year = Number(getQuery(event).year ?? WRAPPED_YEAR)
-  if (!Number.isInteger(year) || year < 2024 || year > WRAPPED_YEAR) {
+  if (!Number.isInteger(year) || year > WRAPPED_YEAR || !WRAPPED_SEASONS[year]) {
     throw createError({ statusCode: 400, statusMessage: "Invalid year" })
   }
 
