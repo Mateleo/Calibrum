@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const { data: player } = await useLazyFetch("/api/player/Kurnoth")
+const { data: player } = await useLazyFetch("/api/player/Saxuralle")
 </script>
 <template>
-  <CommonInnerTitleSection v-if="player" title="Player of the Year 2025">
+  <CommonInnerTitleSection v-if="player" title="Player of the Year 2026">
     <div class="flex items-center justify-center text-center">
       <NuxtLink :to="`/player/${player.name}`" class="group flex items-center gap-4 text-[#d0d1d2]">
         <NuxtImg
