@@ -31,7 +31,6 @@
     "@prisma/client": "6.3.0",
     "@tailwindcss/vite": "^4.1.13",
     "@vueuse/core": "^13.9.0",
-    "axios": "^1.12.2",
     "chart.js": "^4.5.0",
     "chartjs-adapter-moment": "^1.0.1",
     "chartjs-chart-matrix": "^3.0.0",

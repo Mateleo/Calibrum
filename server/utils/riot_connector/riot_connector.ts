@@ -1,5 +1,4 @@
 import { Rank, Tier } from "@prisma/client"
-import axios from "axios"
 import { type Match } from "../interfaces/match"
 import type { GameInfos } from "./riot_types"
 
@@ -75,101 +74,55 @@ export interface LiveGameInfoResponse {
   gameLength: number
 }
 
-export function fetchAccountPuuidByName(gameName: string, tagLine: string) {
-  return axios.get<AccountDto>(
-    `https://europe.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${gameName}/${tagLine}?api_key=${
-      useRuntimeConfig().RIOT_API_KEY
-    }`
-  )
+const EUW = "https://euw1.api.riotgames.com"
+const EUROPE = "https://europe.api.riotgames.com"
+
+const riot = <T>(url: string) => $fetch<T>(url, { query: { api_key: useRuntimeConfig().RIOT_API_KEY } })
+
+interface ApexLeague {
+  tier: string
+  leagueId: string
+  queue: string
+  name: string
+  entries: Array<{
+    summonerId: string
+    leaguePoints: number
+    rank: string
+    wins: number
+    losses: number
+    veteran: boolean
+    inactive: boolean
+    freshBlood: boolean
+    hotStreak: boolean
+  }>
 }
+
+export const fetchAccountPuuidByName = (gameName: string, tagLine: string) =>
+  riot<AccountDto>(`${EUROPE}/riot/account/v1/accounts/by-riot-id/${gameName}/${tagLine}`)
+
 export async function fetchAccountByPuuid(puuid: string) {
-  const riotApiKey = useRuntimeConfig().RIOT_API_KEY
-
-  // Make request to the first endpoint
-  const summonerResponse = await axios.get(
-    `https://euw1.api.riotgames.com/lol/summoner/v4/summoners/by-puuid/${puuid}/?api_key=${riotApiKey}`
-  )
-
-  // Make request to the second endpoint
-  const accountResponse = await axios.get<AccountDto>(
-    `https://europe.api.riotgames.com/riot/account/v1/accounts/by-puuid/${puuid}?api_key=${riotApiKey}`
-  )
-
-  // Extract necessary data from responses
-  const summonerData = summonerResponse.data
-  const accountData = accountResponse.data
-
-  // Merge data from both responses
-  const mergedData = {
-    ...summonerData,
-    name: accountData.gameName + "#" + accountData.tagLine
-  }
-
-  return mergedData as AccountByPuuid
+  const [summoner, account] = await Promise.all([
+    riot<Omit<AccountByPuuid, "name">>(`${EUW}/lol/summoner/v4/summoners/by-puuid/${puuid}`),
+    riot<AccountDto>(`${EUROPE}/riot/account/v1/accounts/by-puuid/${puuid}`)
+  ])
+  return { ...summoner, name: `${account.gameName}#${account.tagLine}` } as AccountByPuuid
 }
 
-export function fetchRankedInfo(puuid: string) {
-  return axios.get<RankedInfoResponse[]>(
-    `https://euw1.api.riotgames.com/lol/league/v4/entries/by-puuid/${puuid}?api_key=${useRuntimeConfig().RIOT_API_KEY}`
-  )
-}
+export const fetchRankedInfo = (puuid: string) =>
+  riot<RankedInfoResponse[]>(`${EUW}/lol/league/v4/entries/by-puuid/${puuid}`)
 
-export function fetchLiveGameInfo(id: string) {
-  return axios.get<LiveGameInfoResponse>(
-    `https://euw1.api.riotgames.com/lol/spectator/v4/active-games/by-summoner/${id}?api_key=${
-      useRuntimeConfig().RIOT_API_KEY
-    }`
-  )
-}
+export const fetchLiveGameInfo = (id: string) =>
+  riot<LiveGameInfoResponse>(`${EUW}/lol/spectator/v4/active-games/by-summoner/${id}`)
 
-export function fetchMatchesHistory(puuid: string) {
-  return axios.get<string[]>(
-    `https://europe.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=100&type=ranked&api_key=${
-      useRuntimeConfig().RIOT_API_KEY
-    }`
-  )
-}
+export const fetchMatchesHistory = (puuid: string) =>
+  riot<string[]>(`${EUROPE}/lol/match/v5/matches/by-puuid/${puuid}/ids?start=0&count=100&type=ranked`)
 
-export function fetchMatchbyId(matchId: string) {
-  return axios.get<Match>(
-    `https://europe.api.riotgames.com/lol/match/v5/matches/${matchId}?api_key=${useRuntimeConfig().RIOT_API_KEY}`
-  )
-}
+export const fetchMatchbyId = (matchId: string) => riot<Match>(`${EUROPE}/lol/match/v5/matches/${matchId}`)
 
-export function fetchApexPLayers(tier: "challenger" | "grandmaster" | "master") {
-  return axios.get<{
-    tier: string
-    leagueId: string
-    queue: string
-    name: string
-    entries: Array<{
-      summonerId: string
-      leaguePoints: number
-      rank: string
-      wins: number
-      losses: number
-      veteran: boolean
-      inactive: boolean
-      freshBlood: boolean
-      hotStreak: boolean
-    }>
-  }>(
-    `https://EUW1.api.riotgames.com/lol/league/v4/${tier}leagues/by-queue/RANKED_SOLO_5x5?api_key=${
-      useRuntimeConfig().RIOT_API_KEY
-    }`
-  )
-}
+export const fetchApexPLayers = (tier: "challenger" | "grandmaster" | "master") =>
+  riot<ApexLeague>(`${EUW}/lol/league/v4/${tier}leagues/by-queue/RANKED_SOLO_5x5`)
 
-export async function fetchLast10Matches(puuid: string): Promise<string[]> {
-  const response = await fetch(
-    `https://europe.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?api_key=${useRuntimeConfig().RIOT_API_KEY}`
-  )
-  return response.json()
-}
+export const fetchLast10Matches = (puuid: string) =>
+  riot<string[]>(`${EUROPE}/lol/match/v5/matches/by-puuid/${puuid}/ids`)
 
-export async function getMatchInfo(matchId: string): Promise<GameInfos> {
-  const response = await fetch(
-    `https://europe.api.riotgames.com/lol/match/v5/matches/${matchId}?api_key=${useRuntimeConfig().RIOT_API_KEY}`
-  )
-  return response.json()
-}
+export const getMatchInfo = (matchId: string) => riot<GameInfos>(`${EUROPE}/lol/match/v5/matches/${matchId}`)

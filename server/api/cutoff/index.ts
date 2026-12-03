@@ -5,9 +5,9 @@ const GM_PLAYERS = 700
 
 export default defineCachedEventHandler(
   async () => {
-    const challengers = (await fetchApexPLayers("challenger")).data
-    const grandmasters = (await fetchApexPLayers("grandmaster")).data
-    const masters = (await fetchApexPLayers("master")).data
+    const challengers = await fetchApexPLayers("challenger")
+    const grandmasters = await fetchApexPLayers("grandmaster")
+    const masters = await fetchApexPLayers("master")
 
     const players = [...challengers.entries, ...grandmasters.entries, ...masters.entries]
 

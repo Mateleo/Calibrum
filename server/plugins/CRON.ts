@@ -1,4 +1,3 @@
-import axios from "axios"
 import { useScheduler } from "#scheduler"
 
 export default defineNitroPlugin(() => {
@@ -22,9 +21,7 @@ function startScheduler() {
           await fetchAccountData(account.id)
         } catch (error) {
           console.log(`[CRON] [fetchAccountData] ${account.name}`)
-          if (axios.isAxiosError(error)) {
-            console.log(error.code)
-          }
+          console.log((error as { statusCode?: number }).statusCode)
         }
         await new Promise((resolve) => setTimeout(resolve, 2000))
       }
