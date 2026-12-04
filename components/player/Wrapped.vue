@@ -243,7 +243,7 @@ const tone = (top: number | null) =>
           </NuxtLink>
           <div class="flex flex-col gap-2 md:col-span-3">
             <div v-if="w.twin.shared.length" class="tile flex-row! items-center gap-3!">
-              <div class="flex -space-x-2">
+              <div class="flex shrink-0 -space-x-2">
                 <NuxtImg
                   v-for="c in w.twin.shared"
                   :key="c.id"
