@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     />
     <div
       v-if="$slots.left"
-      class="absolute -bottom-[1px] right-16 flex h-10 w-10 items-center justify-center rounded-full border-2 border-teal-400 bg-blue-900 text-xs font-extrabold"
+      class="absolute right-16 -bottom-[1px] flex h-10 w-10 items-center justify-center rounded-full border-2 border-teal-400 bg-blue-900 text-xs font-extrabold"
     >
       <slot name="left"></slot>
     </div>

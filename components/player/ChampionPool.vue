@@ -1,9 +1,6 @@
 <script setup lang="ts">
 import dayjs from "dayjs"
-import relativeTime from "dayjs/plugin/relativeTime"
 import type { ChampionPoolResponse, ChampionStatResponse } from "~/utils/types"
-
-dayjs.extend(relativeTime)
 
 const props = defineProps<{ accountId: string }>()
 
@@ -245,8 +242,8 @@ const formatTimeFromNow = (date: string) => dayjs(date).fromNow()
         />
         <div class="absolute inset-0 bg-gradient-to-r from-[#16181c] via-[#16181c]/70 to-transparent"></div>
         <div class="relative z-10 flex flex-col gap-4 p-6 md:p-8">
-          <p class="text-xs font-bold uppercase tracking-[0.3em] text-sky-400">Champion DNA</p>
-          <h2 class="text-2xl font-black leading-tight md:text-4xl">
+          <p class="text-xs font-bold tracking-[0.3em] text-sky-400 uppercase">Champion DNA</p>
+          <h2 class="text-2xl leading-tight font-black md:text-4xl">
             You are a <span class="text-sky-400">{{ identity.share }}%</span> {{ identity.displayName }} player
           </h2>
           <div v-if="archetype" class="flex flex-wrap items-center gap-3">
@@ -255,21 +252,13 @@ const formatTimeFromNow = (date: string) => dayjs(date).fromNow()
             >
               {{ archetype.emoji }} {{ archetype.label }}
             </span>
-            <p class="text-sm italic text-white/60">{{ archetype.description }}</p>
+            <p class="text-sm text-white/60 italic">{{ archetype.description }}</p>
           </div>
           <div class="mt-2 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/70">
-            <p>
-              <span class="font-bold text-white">{{ pool.totalGames }}</span> games
-            </p>
-            <p>
-              <span class="font-bold text-white">{{ pool.winrate }}%</span> winrate
-            </p>
-            <p>
-              <span class="font-bold text-white">{{ pool.kda }}</span> season KDA
-            </p>
-            <p>
-              <span class="font-bold text-white">{{ pool.poolSize }}</span> champions played
-            </p>
+            <p><span class="font-bold text-white">{{ pool.totalGames }}</span> games</p>
+            <p><span class="font-bold text-white">{{ pool.winrate }}%</span> winrate</p>
+            <p><span class="font-bold text-white">{{ pool.kda }}</span> season KDA</p>
+            <p><span class="font-bold text-white">{{ pool.poolSize }}</span> champions played</p>
             <p :title="'Pool size weighted by how often you actually pick each champion'">
               <span class="font-bold text-white">{{ pool.effectivePoolSize }}</span> effective pool
             </p>
@@ -296,7 +285,7 @@ const formatTimeFromNow = (date: string) => dayjs(date).fromNow()
               :alt="formatChampionName(highlight.champion.championName)"
             />
             <div class="min-w-0">
-              <p class="text-xs font-bold uppercase tracking-wider text-white/50">
+              <p class="text-xs font-bold tracking-wider text-white/50 uppercase">
                 {{ highlight.emoji }} {{ highlight.label }}
               </p>
               <p class="truncate font-semibold">
@@ -314,12 +303,12 @@ const formatTimeFromNow = (date: string) => dayjs(date).fromNow()
         <div class="overflow-x-auto">
           <table class="w-full min-w-[720px] text-sm">
             <thead>
-              <tr class="border-b border-white/5 text-left text-xs uppercase tracking-wider text-white/40">
+              <tr class="border-b border-white/5 text-left text-xs tracking-wider text-white/40 uppercase">
                 <th class="p-3 font-semibold">Champion</th>
                 <th
                   v-for="column in columns"
                   :key="column.key"
-                  class="cursor-pointer select-none p-3 text-right font-semibold transition-colors hover:text-white/80"
+                  class="cursor-pointer p-3 text-right font-semibold transition-colors select-none hover:text-white/80"
                   :class="sortKey === column.key ? 'text-sky-400' : ''"
                   @click="setSort(column.key)"
                 >

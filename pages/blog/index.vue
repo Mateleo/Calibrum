@@ -14,7 +14,7 @@ const sortedArticles = computed(() => {
 <template>
   <div class="m-auto w-[94%] max-w-[1500px] pb-12">
     <!-- Header -->
-    <header class="mb-12 mt-14">
+    <header class="mt-14 mb-12">
       <h1 class="text-3xl font-bold text-white">Le Blog de Calibrum</h1>
       <h2 class="mt-2 text-lg text-white/70">Lisez les dernières nouvelles de l'équipe de Dev.</h2>
     </header>
@@ -24,7 +24,7 @@ const sortedArticles = computed(() => {
         <article v-for="article in sortedArticles" :key="article.path" class="flex h-full flex-col">
           <NuxtLink
             :to="`/blog${article.path}`"
-            class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-lg transition-all duration-300 hover:bg-white/[0.08] hover:shadow-sky-900/20 hover:ring-2 hover:ring-sky-500"
+            class="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] shadow-lg transition-all duration-300 hover:bg-white/[0.08] hover:ring-2 hover:shadow-sky-900/20 hover:ring-sky-500"
           >
             <!-- Image Section: Fixed aspect ratio 16:9 (video) -->
             <div class="w-full overflow-hidden bg-gray-900">
@@ -47,12 +47,12 @@ const sortedArticles = computed(() => {
               </div>
 
               <!-- Title -->
-              <h3 class="mb-2 text-xl font-bold leading-tight text-white transition-colors group-hover:text-sky-400">
+              <h3 class="mb-2 text-xl leading-tight font-bold text-white transition-colors group-hover:text-sky-400">
                 {{ article.title }}
               </h3>
 
               <!-- Description with Line Clamp (No fixed height) -->
-              <p class="mb-6 line-clamp-3 text-sm font-light leading-relaxed text-white/70">
+              <p class="mb-6 line-clamp-3 text-sm leading-relaxed font-light text-white/70">
                 {{ article.description }}
               </p>
 

@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import { Chart, registerables, type ChartData, type ChartOptions, type ScriptableContext } from "chart.js"
 import { MatrixController, MatrixElement } from "chartjs-chart-matrix"
-import "chartjs-adapter-moment"
+import "chartjs-adapter-dayjs-4"
 import { color } from "chart.js/helpers"
 
 Chart.register(MatrixController, MatrixElement, ...registerables)

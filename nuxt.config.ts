@@ -2,17 +2,7 @@ import tailwindcss from "@tailwindcss/vite"
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: [
-    "nuxt-scheduler",
-    "@nuxt/fonts",
-    "@nuxt/icon",
-    "@nuxt/image",
-    "@vueuse/nuxt",
-    "dayjs-nuxt",
-    "@nuxtjs/seo",
-    "@nuxt/content",
-    "shadcn-nuxt"
-  ],
+  modules: ["@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@vueuse/nuxt", "@nuxtjs/seo", "@nuxt/content", "shadcn-nuxt"],
 
   runtimeConfig: {
     RIOT_API_KEY: process.env.NUXT_RIOT_API_KEY,
@@ -30,24 +20,17 @@ export default defineNuxtConfig({
   },
   css: ["~/assets/css/main.css"],
 
-  // ogImage: {
-  //   runtimeBrowser: true,
-  //   siteUrl: "https://calibrum.4esport.fr",
-  //   runtimeCacheStorage: {
-  //     driver: "fs",
-  //     base: "./cache/db"<
-  //   }
-  // },
-  devtools: {
-    enabled: true
-  },
   nitro: {
     imports: {
       dirs: ["server/utils/**"]
     },
     experimental: {
       // fix #29 inject onig.wasm warning
-      wasm: true
+      wasm: true,
+      tasks: true
+    },
+    scheduledTasks: {
+      "*/10 * * * *": ["accounts:refresh"]
     }
   },
   image: {
@@ -68,15 +51,10 @@ export default defineNuxtConfig({
       }
     }
   },
+  ogImage: { enabled: false },
   site: {
     url: "https://calibrum.4esport.fr",
     name: "Calibrum"
-  },
-  dayjs: {
-    locales: ["en"],
-    plugins: ["relativeTime", "utc", "timezone", "customParseFormat"],
-    defaultLocale: "en",
-    defaultTimezone: "Europe/Paris"
   },
   fonts: {
     defaults: {
@@ -100,13 +78,11 @@ export default defineNuxtConfig({
       nativeSqlite: true
     }
   },
+  typescript: {
+    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } }
+  },
   vite: {
-    plugins: [tailwindcss()],
-    resolve: {
-      alias: {
-        ".prisma/client/index-browser": "./node_modules/@prisma/client/index-browser.js"
-      }
-    }
+    plugins: [tailwindcss()]
   },
   hooks: {
     close: (nuxt) => {
@@ -114,5 +90,5 @@ export default defineNuxtConfig({
     }
   },
 
-  compatibilityDate: "2025-01-18"
+  compatibilityDate: "2026-12-01"
 })

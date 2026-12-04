@@ -1,0 +1,11 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "semi": false,
+  "printWidth": 120,
+  "trailingComma": "none",
+  "sortTailwindcss": {
+    "stylesheet": "./assets/css/main.css",
+    "functions": ["cn", "cva"]
+  },
+  "ignorePatterns": [".nuxt", ".output", "dist", "pnpm-lock.yaml", "public", "data"]
+}

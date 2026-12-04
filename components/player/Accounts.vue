@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import { type Account } from "@prisma/client"
+import type { Account } from "@prisma/client"
 
 const selected = defineModel<number>("selected")
 

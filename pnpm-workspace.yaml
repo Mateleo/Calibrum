@@ -3,10 +3,10 @@ shamefullyHoist: true
 strictPeerDependencies: false
 
 allowBuilds:
-  '@parcel/watcher': true
-  '@prisma/client': true
-  '@prisma/engines': true
-  '@tailwindcss/oxide': true
+  "@parcel/watcher": true
+  "@prisma/client": true
+  "@prisma/engines": true
+  "@tailwindcss/oxide": true
   better-sqlite3: true
   esbuild: true
   prisma: true

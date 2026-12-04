@@ -23,7 +23,7 @@ export function getAccountByName(name: string, config?: Prisma.AccountFindFirstA
   })
 }
 
-export function getAccountById(id: string, config?: Prisma.AccountFindUniqueArgs) {
+export function getAccountById(id: string) {
   return prisma.account.findUnique({
     where: {
       id
@@ -73,12 +73,12 @@ export function updateAccount(account: Prisma.AccountUpdateInput) {
 
 export async function registerAccount(gameName: string, tagLine: string, discordId: string) {
   const accountPuuid = await fetchAccountPuuidByName(gameName, tagLine)
-  const accountData = await fetchAccountByPuuid(accountPuuid.data.puuid)
+  const accountData = await fetchAccountByPuuid(accountPuuid.puuid)
 
   return createAccount({
     id: accountData.puuid,
     puuid: accountData.puuid,
-    name: accountPuuid.data.gameName + "#" + accountPuuid.data.tagLine,
+    name: accountPuuid.gameName + "#" + accountPuuid.tagLine,
     profileIcon: getProfileIconUrl(accountData.profileIconId),
     sumonerLvl: accountData.summonerLevel,
     player: {
@@ -92,7 +92,7 @@ export async function registerAccount(gameName: string, tagLine: string, discord
 export async function fetchAccountData(accountId: string) {
   const oldUserAccount = await getAccountById(accountId)
   if (!oldUserAccount) return
-  const rankedInfo = (await fetchRankedInfo(oldUserAccount.puuid)).data
+  const rankedInfo = (await fetchRankedInfo(oldUserAccount.puuid))
     .filter((league) => league.queueType === "RANKED_SOLO_5x5")
     .at(0)
 
@@ -193,7 +193,7 @@ export async function fetchAccountData(accountId: string) {
 
 export async function getLiveGameData(accountId: string) {
   try {
-    return (await fetchLiveGameInfo(accountId)).data
+    return await fetchLiveGameInfo(accountId)
   } catch (error) {
     return undefined
   }
@@ -202,7 +202,7 @@ export async function getLiveGameData(accountId: string) {
 export async function getMostPlayedChampByAccount(puuid: string, accountName: string) {
   const MatchHistoryCached = cachedFunction(
     async (puuid: string) => {
-      return (await fetchMatchesHistory(puuid)).data
+      return await fetchMatchesHistory(puuid)
     },
     { maxAge: 24 * 60 * 60, swr: false }
   )
@@ -216,7 +216,7 @@ export async function getMostPlayedChampByAccount(puuid: string, accountName: st
       return await Promise.all(
         MatchHistory.slice(0, 20).map(async (match) => {
           try {
-            const MatchData = (await fetchMatchbyId(match)).data
+            const MatchData = await fetchMatchbyId(match)
             return MatchData.info.participants.find((participant) => participant.summonerName === accountName)
               ?.championId
           } catch (error) {
@@ -252,18 +252,18 @@ function getLPC(tier: Tier, rank: Rank, LP: number) {
   }
 }
 
-enum TierLPC {
-  IRON = 0,
-  BRONZE = 400,
-  SILVER = 800,
-  GOLD = 1200,
-  PLATINUM = 1600,
-  EMERALD = 2000,
-  DIAMOND = 2400,
-  MASTER = 2800,
-  GRANDMASTER = 2800,
-  CHALLENGER = 2800
-}
+const TierLPC = {
+  IRON: 0,
+  BRONZE: 400,
+  SILVER: 800,
+  GOLD: 1200,
+  PLATINUM: 1600,
+  EMERALD: 2000,
+  DIAMOND: 2400,
+  MASTER: 2800,
+  GRANDMASTER: 2800,
+  CHALLENGER: 2800
+} as const
 
 enum RankLPC {
   IV = 0,

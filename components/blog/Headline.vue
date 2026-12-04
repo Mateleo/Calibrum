@@ -40,7 +40,7 @@ const props = defineProps({
             />
           </div>
           <div class="flex flex-col">
-            <p class="custom font-semibold leading-none text-white">{{ author }}</p>
+            <p class="custom leading-none font-semibold text-white">{{ author }}</p>
             <p class="custom text-xs text-white/50">@{{ author.toLocaleLowerCase() }}</p>
           </div>
         </NuxtLink>

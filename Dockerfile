@@ -9,7 +9,7 @@ WORKDIR /app
 RUN corepack enable pnpm
 
 # Copy package management files (pnpm-workspace.yaml carries the allowed build scripts for pnpm 11)
-COPY package.json pnpm-lock.yaml .npmrc pnpm-workspace.yaml ./
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
 # Copy Prisma schema (needed for installation/generation)
 COPY prisma ./prisma/
@@ -23,7 +23,7 @@ COPY . .
 # Generate Prisma client
 RUN pnpm exec prisma generate
 
-# Build the Nuxt 3 project
+# Build the Nuxt project
 RUN pnpm run build
 
 # Stage 2: Create the final, optimized image
@@ -34,7 +34,6 @@ FROM node:24-bullseye AS runner
 WORKDIR /app
 
 COPY --from=builder --chown=node:node /app/.output ./.output
-COPY --from=builder --chown=node:node /app/data ./data
 COPY --from=builder --chown=node:node /app/prisma ./prisma
 
 # Expose the port that the application will run on
@@ -44,5 +43,5 @@ EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
   CMD node -e "require('http').get('http://localhost:3000/api/health', (res) => { process.exit(res.statusCode === 200 ? 0 : 1) })"
 
-# Command to start the Nuxt 3 application directly with Node
+# Command to start the Nuxt application directly with Node
 CMD [ "node", ".output/server/index.mjs" ]

@@ -1,16 +1,13 @@
 <script lang="ts" setup>
 import dayjs from "dayjs"
-import relativeTime from "dayjs/plugin/relativeTime"
 import { type PlayerWithAccountsReponse } from "~/utils/types"
-
-dayjs.extend(relativeTime)
 
 const route = useRoute()
 const playerName = computed(() => route.params.player as string)
 
 // --- State ---
 const selectedAccountIndex = ref(0)
-const currentView = ref<string>("accounts")
+const currentView = ref(route.query.tab === "wrapped" && isWrappedSeason() ? "wrapped" : "accounts")
 
 // --- Data Fetching ---
 const { data: player } = await useFetch<PlayerWithAccountsReponse>(`/api/player/${playerName.value}`)
@@ -129,7 +126,7 @@ useSeoMeta({
       <!-- Right Column: Navigation & Content -->
       <div class="flex grow flex-col">
         <div class="flex flex-col">
-          <PlayerNavigation :is-live="player.isLive" @change="(val) => (currentView = val)" />
+          <PlayerNavigation v-model="currentView" />
 
           <div v-if="currentView === 'accounts' || currentView === 'champions'" class="mt-4 text-sm font-light">
             <PlayerAccounts :accounts="navigationAccounts" v-model:selected="selectedAccountIndex" />
@@ -145,9 +142,7 @@ useSeoMeta({
 
         <PlayerChampionPool v-else-if="currentView === 'champions' && currentAccount" :account-id="currentAccount.id" />
 
-        <CommonSection v-else-if="currentView === 'wrapped2025'" class="mt-4 rounded-md">
-          <PlayerWrapped :playerName="playerName" />
-        </CommonSection>
+        <PlayerWrapped v-else-if="currentView === 'wrapped'" :player-name="player.name" class="mt-4" />
       </div>
     </div>
 

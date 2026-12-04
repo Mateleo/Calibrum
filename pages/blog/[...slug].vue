@@ -74,7 +74,8 @@ function useScrollspy(sectionIds: Ref<string[]>) {
       (entries) => {
         entries.forEach((entry) => {
           const id = entry.target.id
-          entry.isIntersecting ? entriesMap.set(id, entry) : entriesMap.delete(id)
+          if (entry.isIntersecting) entriesMap.set(id, entry)
+          else entriesMap.delete(id)
         })
 
         const visibleEntries = Array.from(entriesMap.values())
@@ -204,7 +205,7 @@ useSeoMeta({
         </div>
       </div>
       <div class="hidden lg:col-span-2 lg:block">
-        <div class="sticky right-0 top-[60px]">
+        <div class="sticky top-[60px] right-0">
           <p class="custom mb-4 text-sm font-semibold text-white">Table des matières</p>
           <ClientOnly>
             <BlogNavigation class="text-sm" :toc="page.body?.toc" :activeSection="activeSection"></BlogNavigation>
@@ -227,11 +228,11 @@ main :where(h1):not(.custom) {
   scroll-margin-top: 80px;
 }
 main :where(h2):not(.custom) {
-  @apply mb-4 mt-10 text-xl font-bold text-white md:text-2xl;
+  @apply mt-10 mb-4 text-xl font-bold text-white md:text-2xl;
   scroll-margin-top: 80px;
 }
 main :where(h3):not(.custom) {
-  @apply mb-4 mt-8 text-lg font-semibold text-gray-200;
+  @apply mt-8 mb-4 text-lg font-semibold text-gray-200;
   scroll-margin-top: 80px;
 }
 main :where(a):not(.custom) {
@@ -244,7 +245,7 @@ main :where(h2 a, h3 a, h1 a):not(.custom) {
   @apply font-semibold text-white;
 }
 main :where(code:not(pre code)) {
-  @apply truncate rounded-md border border-white/20 bg-white/[5%] px-[6px] pb-[3px] pt-[1px] font-medium text-white;
+  @apply truncate rounded-md border border-white/20 bg-white/[5%] px-[6px] pt-[1px] pb-[3px] font-medium text-white;
 }
 main :where(pre) {
   @apply mb-4 w-full rounded-md border border-white/20 bg-white/5 p-4;

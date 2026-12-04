@@ -1,268 +1,375 @@
 <script lang="ts" setup>
-import { useIntersectionObserver } from "@vueuse/core"
-import type { ComponentPublicInstance } from "vue"
-
 const props = defineProps<{ playerName: string }>()
 
-const { error, pending, data: wrappedData } = await useFetch(`/api/wrapped/${props.playerName}`)
-
-// Animation state
-const showIntro = ref(false)
-const activeSection = ref(-1)
-
-// Trigger intro animation after mount
-onMounted(() => {
-  setTimeout(() => (showIntro.value = true), 200)
+const {
+  data: w,
+  status,
+  error
+} = await useFetch(() => `/api/wrapped/${encodeURIComponent(props.playerName)}`, {
+  query: { year: WRAPPED_YEAR },
+  lazy: true
 })
 
-const getTierTheme = (topPourcent: number) => {
-  if (topPourcent <= 1)
-    return { text: "text-amber-400", bg: "bg-amber-400/10", border: "border-amber-400/20", bar: "bg-amber-400" }
-  if (topPourcent <= 5)
-    return { text: "text-purple-400", bg: "bg-purple-400/10", border: "border-purple-400/20", bar: "bg-purple-400" }
-  if (topPourcent <= 15)
-    return { text: "text-blue-400", bg: "bg-blue-400/10", border: "border-blue-400/20", bar: "bg-blue-400" }
-  if (topPourcent <= 30)
-    return { text: "text-emerald-400", bg: "bg-emerald-400/10", border: "border-emerald-400/20", bar: "bg-emerald-400" }
-  return { text: "text-neutral-400", bg: "bg-neutral-400/10", border: "border-neutral-400/20", bar: "bg-neutral-400" }
-}
+const MONTHS = ["Jan", "Fév", "Mar", "Avr", "Mai", "Juin", "Juil", "Août", "Sep", "Oct", "Nov", "Déc"]
+const CDRAGON = "https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1"
 
-const getTierLabel = (topPourcent: number) => {
-  if (topPourcent <= 1) return "Légendaire"
-  if (topPourcent <= 5) return "Élite"
-  if (topPourcent <= 15) return "Exceptionnel"
-  if (topPourcent <= 30) return "Excellent"
-  if (topPourcent <= 50) return "Bon"
-  return "Standard"
-}
+const icon = (id: number | null) => `${CDRAGON}/champion-icons/${id ?? -1}.png`
+const splash = (id: number) => `https://cdn.communitydragon.org/latest/champion/${id}/splash-art/centered`
+const day = (iso: string) => new Date(iso).toLocaleDateString("fr-FR", { day: "numeric", month: "long" })
+const fr = (n: number) => n.toLocaleString("fr-FR")
+const signed = (n: number) => (n > 0 ? `+${n}` : `${n}`)
+const busiest = computed(() => Math.max(1, ...(w.value?.months ?? [])))
 
-const getCircleProgress = (topPourcent: number) => {
-  const percentage = 100 - topPourcent
-  const radius = 40
-  const circumference = 2 * Math.PI * radius
-  return {
-    radius,
-    circumference,
-    offset: circumference - (percentage / 100) * circumference
-  }
-}
-
-/**
- * Category Icons (Lucide)
- */
-const getCategoryIcon = (key: string) => {
-  const icons: Record<string, string> = {
-    activite: "lucide:activity",
-    skill: "lucide:crosshair",
-    progression: "lucide:trending-up",
-    mental: "lucide:brain"
-  }
-  return icons[key] || "lucide:layers"
-}
-
-/**
- * Setup intersection observer
- */
-const sectionRefs = ref<(HTMLElement | null)[]>([])
-const setupObserver = (index: number) => {
-  return (el: Element | ComponentPublicInstance | null) => {
-    if (el && el instanceof HTMLElement) {
-      sectionRefs.value[index] = el
-      useIntersectionObserver(
-        el,
-        ([{ isIntersecting }]) => {
-          if (isIntersecting && activeSection.value < index) {
-            activeSection.value = index
-          }
-        },
-        { threshold: 0.3 }
-      )
-    }
-  }
-}
-
-const formatStatValue = (value: string | number) => {
-  if (typeof value === "number") return value.toLocaleString("fr-FR")
-  return value
-}
+/** Colour of a ranking, from legendary (top 1%) down to the pack. */
+const tone = (top: number | null) =>
+  top === null
+    ? "text-white/40"
+    : top <= 1
+      ? "text-amber-300"
+      : top <= 5
+        ? "text-fuchsia-300"
+        : top <= 15
+          ? "text-cyan-300"
+          : top <= 35
+            ? "text-emerald-300"
+            : "text-white/70"
 </script>
 
 <template>
-  <div class="min-h-screen w-full">
-    <!-- Loading State -->
-    <div v-if="pending" class="relative z-10 flex h-screen w-full flex-col items-center justify-center gap-4">
-      <div class="size-12 animate-spin rounded-full border-2 border-neutral-800 border-t-white"></div>
-      <p class="animate-pulse text-sm font-medium uppercase tracking-widest text-neutral-500">Analyse des données...</p>
+  <div>
+    <div v-if="status === 'pending'" class="flex h-96 flex-col items-center justify-center gap-4 text-white/50">
+      <Icon name="lucide:snowflake" class="size-10 animate-spin text-cyan-200 [animation-duration:3s]" />
+      <p class="text-sm tracking-widest uppercase">On déneige tes stats…</p>
     </div>
 
-    <!-- Error State -->
-    <div v-else-if="error" class="relative z-10 flex h-screen w-full items-center justify-center p-6">
-      <div class="w-full max-w-md rounded-xl border border-red-900/50 bg-red-950/10 p-8 text-center backdrop-blur-sm">
-        <Icon name="lucide:alert-circle" class="mx-auto mb-4 size-10 text-red-500" />
-        <h3 class="mb-2 text-xl font-bold text-white">Erreur de chargement</h3>
-        <p class="text-sm text-neutral-400">Impossible de récupérer vos statistiques. Veuillez réessayer plus tard.</p>
-      </div>
+    <div v-else-if="error || !w" class="flex h-96 flex-col items-center justify-center gap-3 p-6 text-center">
+      <Icon name="lucide:cloud-snow" class="size-12 text-cyan-200/70" />
+      <h3 class="text-xl font-semibold">Pas de Wrapped {{ WRAPPED_YEAR }} pour {{ playerName }}</h3>
+      <p class="max-w-md text-sm text-white/50">
+        {{
+          error?.statusCode === 404
+            ? `Aucune game classée trouvée cette année. On se retrouve en ${WRAPPED_YEAR + 1} ?`
+            : "Impossible de récupérer tes stats pour le moment, réessaie plus tard."
+        }}
+      </p>
     </div>
 
-    <!-- MAIN CONTENT -->
-    <div v-else-if="wrappedData" class="relative z-10 mx-auto max-w-5xl pb-32">
-      <!-- HERO HEADER -->
-      <header class="mt-8 flex flex-col items-center justify-center text-center">
-        <div
-          class="transform transition-all duration-1000 ease-out"
-          :class="showIntro ? 'translate-y-0 opacity-100' : 'translate-y-12 opacity-0'"
-        >
-          <!-- Badge -->
-          <div
-            class="mb-8 inline-flex items-center gap-2 rounded-full border border-neutral-800 bg-neutral-900/50 px-4 py-1.5 backdrop-blur-md"
-          >
-            <span class="relative flex h-2 w-2">
-              <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-400 opacity-75"></span>
-              <span class="relative inline-flex h-2 w-2 rounded-full bg-green-500"></span>
-            </span>
-            <span class="text-xs font-bold uppercase tracking-[0.2em] text-neutral-400">Wrapped 2025</span>
+    <div v-else class="flex flex-col gap-4 md:gap-6">
+      <!-- Hero -->
+      <section
+        class="reveal relative rounded-lg bg-linear-to-br from-[#08bcd5]/15 via-[#22262b] to-[#22262b] p-4 md:p-6"
+      >
+        <SnowCap />
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p class="flex items-center gap-2 text-xs font-semibold tracking-[0.2em] text-[#08bcd5] uppercase">
+              <Icon name="lucide:snowflake" class="size-3.5" /> Calibrum Wrapped {{ w.year }}
+            </p>
+            <h2 class="mt-1 text-3xl font-bold break-words md:text-4xl">{{ w.name }}</h2>
           </div>
-
-          <!-- Title -->
-          <h1 class="mb-6 text-5xl font-bold tracking-tight text-white md:text-8xl lg:text-9xl">
-            {{ wrappedData.pseudo }}
-          </h1>
-
-          <!-- Subtitle -->
-          <p class="mx-auto max-w-2xl text-xl font-light leading-relaxed text-neutral-400">
-            Les stats sont là ! Ton année 2025 sur la faille avec Calibrum
-          </p>
+          <PixelSnowman class="hidden w-14 shrink-0 self-end md:ml-auto md:block" />
+          <div class="tile md:max-w-sm">
+            <span class="eyebrow">Ton profil de l'année</span>
+            <span class="text-xl font-bold text-[#08bcd5]">{{ w.persona.title }}</span>
+            <span class="text-sm text-white/60">{{ w.persona.text }}</span>
+          </div>
         </div>
-      </header>
+        <dl class="mt-4 grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div
+            v-for="stat in [
+              { label: 'Games', value: w.games.toLocaleString('fr-FR') },
+              { label: 'Winrate', value: `${fr(w.winrate)}%` },
+              { label: 'LP nets', value: signed(w.netLp) },
+              { label: 'Peak', value: w.peak?.label ?? '-' }
+            ]"
+            :key="stat.label"
+            class="tile"
+          >
+            <dt class="eyebrow">{{ stat.label }}</dt>
+            <dd class="text-xl font-bold md:text-2xl">{{ stat.value }}</dd>
+          </div>
+        </dl>
+      </section>
 
-      <!-- STATS SECTIONS -->
-      <div class="mt-40 flex flex-col gap-28">
-        <section
-          v-for="(category, key, index) in wrappedData.resume"
-          :key="key"
-          :ref="setupObserver(index)"
-          class="scroll-mt-24 transition-all duration-1000 ease-out"
-          :class="activeSection >= index ? 'translate-y-0 opacity-100' : 'translate-y-24 opacity-0'"
-        >
-          <!-- Section Header -->
-          <div class="mb-2 flex items-center gap-4 border-b border-neutral-800 pb-6">
-            <div
-              class="flex size-12 items-center justify-center rounded-lg border border-neutral-800 bg-neutral-900 text-white"
-            >
-              <Icon :name="getCategoryIcon(key as string)" class="size-6" />
+      <!-- Months -->
+      <section class="reveal card">
+        <SnowCap />
+        <header class="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="eyebrow">Chapitre 01</p>
+            <h3 class="title">Ton année, mois par mois</h3>
+          </div>
+          <p class="text-sm text-white/60">
+            Pic en <strong class="text-cyan-200">{{ MONTHS[w.busiestMonth] }}</strong> avec
+            {{ w.months[w.busiestMonth] }} games
+          </p>
+        </header>
+        <div class="flex h-36 gap-1.5 md:gap-2">
+          <div v-for="(games, i) in w.months" :key="i" class="flex flex-1 flex-col items-center gap-2">
+            <div class="flex w-full flex-1 items-end">
+              <div
+                class="grow-y w-full rounded-t bg-[#08bcd5]"
+                :class="i === w.busiestMonth ? '' : 'opacity-40'"
+                :style="{ height: `${Math.max((games / busiest) * 100, games ? 4 : 1)}%` }"
+                :title="`${games} games`"
+              />
             </div>
-            <div>
-              <span class="mb-1 block text-xs font-bold uppercase tracking-wider text-neutral-500">
-                Chapitre 0{{ index + 1 }}
+            <span class="text-[10px] text-white/40 md:text-xs">{{ MONTHS[i] }}</span>
+          </div>
+        </div>
+        <div class="mt-3 grid gap-2 md:grid-cols-3">
+          <div v-if="w.busiestDay" class="tile">
+            <span class="eyebrow">Journée tryhard</span>
+            <strong class="text-xl">{{ w.busiestDay.games }} games</strong>
+            <span class="text-sm text-white/50">le {{ day(w.busiestDay.date) }}</span>
+          </div>
+          <div v-if="w.bestDay" class="tile">
+            <span class="eyebrow">Best day</span>
+            <strong class="text-xl text-emerald-300">{{ signed(w.bestDay.lp) }} LP</strong>
+            <span class="text-sm text-white/50">le {{ day(w.bestDay.date) }}</span>
+          </div>
+          <div class="tile">
+            <span class="eyebrow">Late night</span>
+            <strong class="text-xl">{{ fr(w.nightShare) }}%</strong>
+            <span class="text-sm text-white/50">de tes games entre 0h et 6h</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Champions -->
+      <section v-if="w.champions.length" class="reveal card">
+        <SnowCap />
+        <p class="eyebrow">Chapitre 02</p>
+        <h3 class="title mb-3">Tes champions</h3>
+        <div class="grid gap-2 md:grid-cols-5">
+          <article
+            class="relative flex min-h-56 flex-col justify-end overflow-hidden rounded-lg bg-cover bg-center p-4 md:col-span-3"
+            :style="{ backgroundImage: `url(${splash(w.champions[0].id)})` }"
+          >
+            <div class="absolute inset-0 bg-linear-to-t from-[#22262b] via-[#22262b]/60 to-transparent" />
+            <div class="relative">
+              <span class="eyebrow text-cyan-100">Ton main de l'année</span>
+              <h4 class="text-3xl font-bold">{{ w.champions[0].name }}</h4>
+              <p class="mt-1 text-white/70">
+                {{ w.champions[0].games }} games · {{ fr(w.champions[0].winrate) }}% WR ·
+                {{ fr(w.champions[0].kda) }} KDA
+              </p>
+            </div>
+          </article>
+          <ol class="flex flex-col gap-2 md:col-span-2">
+            <li v-for="(champ, i) in w.champions.slice(1)" :key="champ.id" class="tile flex-row! items-center gap-3!">
+              <span class="w-4 text-sm text-white/40">{{ i + 2 }}</span>
+              <NuxtImg :src="icon(champ.id)" :alt="champ.name" sizes="40px" format="webp" class="size-10 rounded-lg" />
+              <div class="flex grow flex-col">
+                <span class="font-semibold">{{ champ.name }}</span>
+                <span class="text-xs text-white/50">{{ champ.games }} games · {{ fr(champ.kda) }} KDA</span>
+              </div>
+              <span class="text-sm font-semibold" :class="champ.winrate >= 50 ? 'text-emerald-300' : 'text-rose-300'">
+                {{ fr(champ.winrate) }}%
               </span>
-              <h2 class="text-3xl font-bold capitalize tracking-tight text-white">{{ category.label }}</h2>
+            </li>
+            <li class="tile">
+              <span class="text-sm text-white/60">
+                <strong class="text-white">{{ w.diversity }}</strong> champions différents joués cette année
+              </span>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <!-- Moments -->
+      <section class="reveal card">
+        <SnowCap />
+        <p class="eyebrow">Chapitre 03</p>
+        <h3 class="title mb-3">Tes highlights</h3>
+        <div class="grid gap-2 md:grid-cols-2">
+          <div v-if="w.bestGame" class="tile flex-row! items-center gap-4! md:row-span-2">
+            <NuxtImg
+              :src="icon(w.bestGame.championId)"
+              :alt="w.bestGame.championName ?? ''"
+              sizes="80px"
+              format="webp"
+              class="size-16 rounded-lg"
+            />
+            <div class="flex flex-col">
+              <span class="eyebrow">Ta game de l'année</span>
+              <strong class="text-2xl">{{ w.bestGame.kill }}/{{ w.bestGame.death }}/{{ w.bestGame.assist }}</strong>
+              <span class="text-sm text-white/50">
+                {{ w.bestGame.championName }} · {{ fr(w.bestGame.kda) }} KDA · {{ day(w.bestGame.date) }}
+              </span>
             </div>
           </div>
-
-          <!-- BENTO GRID LAYOUT -->
-          <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-2">
-            <article
-              v-for="(stat, statIndex) in category.stats"
-              :key="stat.nom"
-              class="group relative overflow-hidden rounded-2xl border border-neutral-800 bg-neutral-900/40 p-8 transition-all duration-500 hover:border-neutral-700 hover:bg-neutral-900/80"
-            >
-              <!-- Top Row: Label & Rank Badge -->
-              <div class="mb-8 flex items-start justify-between">
-                <h3 class="text-sm font-bold uppercase tracking-wider text-neutral-400">
-                  {{ stat.nom }}
-                </h3>
-                <span
-                  class="inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium transition-colors duration-300"
-                  :class="[
-                    getTierTheme(stat.topPourcent).bg,
-                    getTierTheme(stat.topPourcent).text,
-                    getTierTheme(stat.topPourcent).border
-                  ]"
-                >
-                  {{ getTierLabel(stat.topPourcent) }}
-                </span>
-              </div>
-
-              <div class="flex items-end justify-between gap-8">
-                <!-- Left: Big Number & Message -->
-                <div class="flex-1">
-                  <div class="mb-2 text-3xl font-bold tracking-tighter text-white md:text-4xl">
-                    {{ formatStatValue(stat.valeur) }}
-                  </div>
-                  <p class="max-w-[200px] text-sm font-medium leading-relaxed text-neutral-500">
-                    {{ stat.message }}
-                  </p>
-                </div>
-
-                <!-- Right: Clean Circular Chart -->
-                <div class="relative flex-shrink-0">
-                  <div class="relative size-24">
-                    <svg class="size-full -rotate-90 transform" viewBox="0 0 100 100">
-                      <!-- Track -->
-                      <circle
-                        cx="50"
-                        cy="50"
-                        :r="getCircleProgress(stat.topPourcent).radius"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="6"
-                        class="text-neutral-800"
-                      />
-                      <!-- Indicator -->
-                      <circle
-                        cx="50"
-                        cy="50"
-                        :r="getCircleProgress(stat.topPourcent).radius"
-                        fill="none"
-                        stroke="currentColor"
-                        stroke-width="6"
-                        stroke-linecap="round"
-                        :stroke-dasharray="getCircleProgress(stat.topPourcent).circumference"
-                        :stroke-dashoffset="
-                          activeSection >= index
-                            ? getCircleProgress(stat.topPourcent).offset
-                            : getCircleProgress(stat.topPourcent).circumference
-                        "
-                        class="transition-all duration-[3s] ease-out"
-                        :class="getTierTheme(stat.topPourcent).text"
-                      />
-                    </svg>
-                    <div class="absolute inset-0 flex flex-col items-center justify-center">
-                      <span class="text-xl font-bold text-white">Top</span>
-                      <span class="text-lg font-bold" :class="getTierTheme(stat.topPourcent).text"
-                        >{{ stat.topPourcent }}%</span
-                      >
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Bottom: Linear Comparison -->
-              <div class="mt-8 border-t border-neutral-800/50 pt-6">
-                <div class="mb-2 flex justify-between text-xs text-neutral-500">
-                  <span>Performance globale</span>
-                  <span class="font-medium text-neutral-300">Meilleur que {{ 100 - stat.topPourcent }}%</span>
-                </div>
-                <div class="h-1.5 w-full overflow-hidden rounded-full bg-neutral-800">
-                  <div
-                    class="h-full rounded-full transition-all duration-[3s] ease-out"
-                    :class="getTierTheme(stat.topPourcent).bar"
-                    :style="{ width: activeSection >= index ? `${100 - stat.topPourcent}%` : '0%' }"
-                  ></div>
-                </div>
-              </div>
-            </article>
+          <div class="grid grid-cols-3 gap-2 md:col-start-2">
+            <div class="tile">
+              <span class="eyebrow">Win streak</span>
+              <strong class="text-2xl text-emerald-300">{{ w.winStreak }}</strong>
+            </div>
+            <div class="tile">
+              <span class="eyebrow">Lose streak</span>
+              <strong class="text-2xl text-rose-300">{{ w.lossStreak }}</strong>
+            </div>
+            <div class="tile">
+              <span class="eyebrow">Dodges</span>
+              <strong class="text-2xl">{{ w.dodges }}</strong>
+            </div>
           </div>
-        </section>
+          <div class="tile md:col-start-2">
+            <span class="eyebrow">Sur la Faille</span>
+            <span class="text-sm text-white/70">
+              <strong class="text-white">{{ w.kills.toLocaleString("fr-FR") }}</strong> kills,
+              <strong class="text-white">{{ w.deaths.toLocaleString("fr-FR") }}</strong> morts et
+              <strong class="text-white">{{ w.assists.toLocaleString("fr-FR") }}</strong> assists, pour un KDA de
+              <strong class="text-cyan-200">{{ fr(w.kda) }}</strong>.
+            </span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Twin -->
+      <section v-if="w.twin" class="reveal card">
+        <SnowCap />
+        <PixelCat class="absolute! -top-9 right-6 z-10 w-9" />
+        <p class="eyebrow">Chapitre 04</p>
+        <h3 class="title mb-3">Ton jumeau Calibrum</h3>
+        <div class="grid gap-2 md:grid-cols-5">
+          <NuxtLink
+            :to="`/player/${encodeURIComponent(w.twin.name)}?tab=wrapped`"
+            class="tile items-center justify-center gap-2! py-5! text-center transition-colors hover:bg-white/[0.07] md:col-span-2"
+          >
+            <span class="text-sm text-white/50">{{ w.name }} &amp;</span>
+            <strong class="text-2xl">{{ w.twin.name }}</strong>
+            <span class="text-4xl font-bold text-[#08bcd5]">{{ w.twin.match }}%</span>
+            <span class="eyebrow">de ressemblance</span>
+          </NuxtLink>
+          <div class="flex flex-col gap-2 md:col-span-3">
+            <div v-if="w.twin.shared.length" class="tile flex-row! items-center gap-3!">
+              <div class="flex shrink-0 -space-x-2">
+                <NuxtImg
+                  v-for="c in w.twin.shared"
+                  :key="c.id"
+                  :src="icon(c.id)"
+                  :alt="c.name"
+                  sizes="36px"
+                  format="webp"
+                  class="size-9 rounded-full ring-2 ring-[#22262b]"
+                />
+              </div>
+              <span class="text-sm text-white/70">
+                Vous jouez tous les deux
+                <strong class="text-white">{{ w.twin.shared.map((c) => c.name).join(", ") }}</strong>
+              </span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div class="tile">
+                <span class="eyebrow">Son profil</span>
+                <strong>{{ w.twin.persona }}</strong>
+              </div>
+              <div class="tile">
+                <span class="eyebrow">Sa saison</span>
+                <strong>{{ fr(w.twin.games) }} games · {{ fr(w.twin.winrate) }}%</strong>
+              </div>
+            </div>
+            <div class="tile">
+              <span class="text-sm text-white/70">
+                <template v-if="w.twin.sameTime">
+                  Et vous lancez vos games au même moment : surtout
+                  <strong class="text-white">{{ w.twin.sameTime }}</strong>.
+                </template>
+                <template v-else
+                  >Par contre, vous ne jouez pas aux mêmes heures. Vous ne vous croiserez jamais en queue.</template
+                >
+              </span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Ranking -->
+      <section class="reveal card">
+        <SnowCap />
+        <header class="mb-3 flex flex-wrap items-end justify-between gap-2">
+          <div>
+            <p class="eyebrow">Chapitre 05</p>
+            <h3 class="title">Ta place dans le leaderboard</h3>
+          </div>
+        </header>
+        <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
+          <div v-for="h in w.highlights" :key="h.key" class="tile">
+            <span class="eyebrow">{{ h.label }}</span>
+            <strong class="truncate text-lg">{{ h.value }}</strong>
+            <template v-if="h.rank">
+              <span class="text-2xl font-bold" :class="tone(h.top)">#{{ h.rank }}</span>
+              <div class="h-1 overflow-hidden rounded-full bg-white/10">
+                <div
+                  class="grow-x h-full rounded-full bg-current"
+                  :class="tone(h.top)"
+                  :style="{ width: `${101 - h.top!}%` }"
+                />
+              </div>
+              <span class="text-xs text-white/40">Top {{ h.top }}%</span>
+            </template>
+            <span v-else class="text-xs text-white/40">Unranked (moins de 20 games)</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="reveal flex items-center justify-center gap-3 py-2 text-center text-sm text-white/40">
+        <PixelCat class="w-7" />
+        Merci d'avoir grindé avec Calibrum en {{ w.year }}. Rendez-vous en {{ w.year + 1 }} ❄️
       </div>
     </div>
   </div>
 </template>
 
 <style scoped>
-/* Ensure smooth font rendering */
-div {
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
+@reference "~/assets/css/main.css";
+
+/* Same look as CommonInnerTitleSection: flat #22262b panel, cyan title */
+.card {
+  @apply relative rounded-lg bg-[#22262b] p-4;
+}
+.title {
+  @apply text-xl font-semibold text-[#08bcd5];
+}
+.tile {
+  @apply flex flex-col gap-0.5 rounded-lg bg-white/[0.04] p-3;
+}
+.eyebrow {
+  @apply text-[11px] font-medium tracking-wider text-white/40 uppercase;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .reveal {
+      animation: reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 20%;
+    }
+  }
+  .grow-y {
+    animation: grow-y 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: bottom;
+  }
+  .grow-x {
+    animation: grow-x 1.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    transform-origin: left;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(2rem) scale(0.98);
+  }
+}
+@keyframes grow-y {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
 }
 </style>

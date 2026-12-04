@@ -1,4 +1,6 @@
-export default defineEventHandler(async (event) => {
+import type { Season } from "@prisma/client"
+
+export default defineEventHandler(async () => {
   const players = await prisma.player.findMany({
     select: {
       name: true
@@ -8,7 +10,7 @@ export default defineEventHandler(async (event) => {
         some: {
           LpUpdate: {
             some: {
-              season: "S15"
+              season: useRuntimeConfig().CURRENT_SEASON as Season
             }
           }
         }
