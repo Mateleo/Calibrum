@@ -1,9 +1,8 @@
 ---
 title: "Joyeuses fêtes et Calibrum Wrapped 2026"
-description:
-  La saison 16 touche à sa fin, le Calibrum Wrapped 2026 est en ligne et la neige s'invite sur le site pour les fêtes !
+description: La saison 16 touche à sa fin, le Calibrum Wrapped 2026 est en ligne et la neige s'invite sur le site pour les fêtes !
 tag: Release
-date: 03/12/2026
+date: 04/12/2026
 author: Mateleo
 thumbnail: calibrum.jpg
 ---
@@ -15,11 +14,11 @@ semaines. Avant de partir en vacances, je voulais prendre un moment pour revenir
 
 Encore une fois, vous n'avez pas chômé. Sur cette saison 16, ce sont **60 joueurs actifs** qui ont fait vivre Calibrum,
 avec plus de **20 000 parties enregistrées** (20 229 pour être précis). Au total, vous avez cumulé plus de **127 000
-kills**, sur plus de **173 champions différents**
+kills**, sur **173 champions différents**.
 
 ## 🎁 Le Calibrum Wrapped 2026 est en ligne
 
-Comme promis l'an dernier, le Wrapped revient ! Sur chaque page joueur, un nouvel onglet **Wrapped 2026**. Il reste
+Comme promis l'an dernier, le Wrapped revient ! Sur chaque page joueur, un nouvel onglet **Wrapped 2026** vous attend. Il reste
 disponible tout au long de décembre et début janvier. Pour partager le vôtre, le lien est tout simple :
 `/player/<pseudo>?tab=wrapped`.
 
