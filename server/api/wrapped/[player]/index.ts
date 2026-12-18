@@ -1,4 +1,4 @@
-import type { Season } from "@prisma/client"
+import type { Season } from "~~/generated/prisma/client"
 
 /** Each wrapped covers the ranked season(s) of that year, not the calendar year. */
 const WRAPPED_SEASONS: Record<number, Season[]> = { 2024: ["S142", "S143"], 2025: ["S15"], 2026: ["S16"] }

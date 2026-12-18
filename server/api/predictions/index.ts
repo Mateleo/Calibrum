@@ -15,25 +15,17 @@ const loadPredictions = defineCachedFunction(
       }
     })
 
-    let anySuccess = false
-    const results: { name: string; player: string; value: number }[] = []
-
-    for (const account of accounts) {
-      const prediction = await fetchLpcPrediction(account.id)
-      if (prediction === null) continue
-      anySuccess = true
-      const predictedLpc = prediction.at(-1)
-      if (predictedLpc !== undefined) {
-        results.push({
-          name: account.name,
-          player: account.player.name,
-          value: Math.floor(predictedLpc - (account.LpUpdate[0]?.LPC ?? 0))
-        })
-      }
-    }
-
-    if (accounts.length > 0 && !anySuccess) return null
-    return results.toSorted((a, b) => b.value - a.value)
+    // One call per account to the prediction service: in parallel, or a cold cache takes half a minute.
+    const predictions = await Promise.all(accounts.map((account) => fetchLpcPrediction(account.id)))
+    if (accounts.length > 0 && predictions.every((prediction) => prediction === null)) return null
+    return accounts
+      .flatMap((account, index) => {
+        const predictedLpc = predictions[index]?.at(-1)
+        if (predictedLpc === undefined) return []
+        const value = Math.floor(predictedLpc - (account.LpUpdate[0]?.LPC ?? 0))
+        return [{ name: account.name, player: account.player.name, value }]
+      })
+      .toSorted((a, b) => b.value - a.value)
   },
   {
     name: "predictions",

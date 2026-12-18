@@ -7,16 +7,19 @@
     "dev": "nuxt dev",
     "generate": "nuxt generate",
     "preview": "nuxt preview",
-    "postinstall": "nuxt prepare && npx prisma generate",
+    "postinstall": "nuxt prepare && prisma generate",
     "start": "NODE_ENV=production node .output/server/index.mjs",
-    "lint": "oxlint --type-aware",
-    "lint:fix": "oxlint --type-aware --fix",
-    "format": "oxfmt",
-    "format:check": "oxfmt --check"
+    "lint": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp lint",
+    "lint:fix": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp lint --fix",
+    "format": "vp fmt",
+    "format:check": "vp fmt --check",
+    "typecheck": "tsrs -b --runExternalCode --noEmit",
+    "check": "TSRS_LINT_RUN_EXTERNAL_CODE=1 vp check && tsrs -b --runExternalCode --noEmit"
   },
   "dependencies": {
     "@nuxt/content": "^3.17.0",
-    "@prisma/client": "6.19.3",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
     "@tailwindcss/vite": "^4.3.5",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
@@ -24,16 +27,15 @@
   "devDependencies": {
     "@nuxt/fonts": "^1.2.2",
     "@nuxt/image": "2.2.1",
-    "@nuxtjs/seo": "^6.1.0",
-    "@types/node": "^26.6.11",
+    "@nuxtjs/seo": "6.2.1",
+    "@types/node": "26.6.12",
+    "@vue/content-mapper": "4.0.0-alpha.14",
     "@vueuse/nuxt": "^15.1.0",
     "nuxt": "4.7.1",
-    "oxfmt": "^0.81.0",
-    "oxlint": "^1.96.0",
-    "oxlint-tsgolint": "^7.0.2009",
-    "prisma": "6.19.3",
-    "typescript": "^6.0.3",
-    "vue-tsc": "^3.3.14"
+    "prisma": "7.10.1",
+    "tsrs": "7.1.0",
+    "typescript": "7.1.2",
+    "vite-plus": "1.11.1"
   },
-  "packageManager": "pnpm@11.11.0+sha512.4463f65fd80ed80d69bc1d4bf163ee94f605c7380fc318bb5b2ebe15f8cd12d49c51a4d59e951b401e764d3b6ca751cbf51bc50ed7001a6bcb4935e684c34882"
+  "packageManager": "pnpm@12.30.1"
 }

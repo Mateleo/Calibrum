@@ -1,6 +1,7 @@
-import { PrismaClient, Season, type Prisma, type Tier } from "@prisma/client"
+import { PrismaPg } from "@prisma/adapter-pg"
+import { PrismaClient, Season, type Prisma, type Tier } from "~~/generated/prisma/client"
 
-export const prisma = new PrismaClient()
+export const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL }) })
 
 export const DAY_MS = 24 * 60 * 60 * 1000
 

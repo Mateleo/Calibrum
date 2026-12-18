@@ -1,7 +1,8 @@
 <script lang="ts" setup>
 const { data: day } = useFetch("/api/potd", { lazy: true })
 const { data: games } = useFetch("/api/lastgames", { lazy: true })
-const { data: predictions } = useFetch("/api/predictions", { lazy: true })
+// The predictions call a slow outside service: never hold the page for them.
+const { data: predictions } = useFetch("/api/predictions", { lazy: true, server: false })
 
 const PLAYER_OF_THE_YEAR = {
   year: 2026,

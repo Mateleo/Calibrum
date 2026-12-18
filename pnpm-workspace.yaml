@@ -1,6 +1,10 @@
-# pnpm 11 ne lit plus ces réglages depuis .npmrc, ils vivent désormais ici
+# pnpm ne lit plus ces réglages depuis .npmrc, ils vivent ici
 shamefullyHoist: true
 strictPeerDependencies: false
+
+# vite-plus pins a tsrs release candidate: use the stable TypeScript 7.1 port.
+overrides:
+  tsrs: 7.1.0
 
 allowBuilds:
   "@parcel/watcher": true
@@ -12,3 +16,32 @@ allowBuilds:
   prisma: true
   sharp: true
   vue-demi: true
+minimumReleaseAgeExclude:
+  - "@tsrs/darwin-arm64@7.1.0"
+  - "@tsrs/darwin-x64@7.1.0"
+  - "@tsrs/linux-arm64-gnu@7.1.0"
+  - "@tsrs/linux-arm64-musl@7.1.0"
+  - "@tsrs/linux-x64-gnu@7.1.0"
+  - "@tsrs/linux-x64-musl@7.1.0"
+  - "@tsrs/win32-arm64@7.1.0"
+  - "@tsrs/win32-x64@7.1.0"
+  - "@typescript/typescript-darwin-arm64@7.1.2"
+  - "@typescript/typescript-linux-riscv64@7.1.2"
+  - "@typescript/typescript-openbsd-arm64@7.1.2"
+  - "@typescript/typescript-openbsd-x64@7.1.2"
+  - "@voidzero-dev/vite-plus-core@8.4.4001"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.11.1"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.11.1"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.1"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.11.1"
+  - "@vue/content-mapper@4.0.0-alpha.14"
+  - tsrs@7.1.0
+  - typescript@7.1.2
+  - vite-plus@1.11.1
+permissions:
+  "@nuxtjs/seo":
+    skills: false

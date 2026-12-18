@@ -1,4 +1,4 @@
-import type { Season } from "@prisma/client"
+import type { Season } from "~~/generated/prisma/client"
 
 const round = (value: number, decimals = 1) => Math.round(value * 10 ** decimals) / 10 ** decimals
 

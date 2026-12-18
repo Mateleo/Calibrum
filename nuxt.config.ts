@@ -14,7 +14,6 @@ export default defineNuxtConfig({
   },
 
   app: {
-    head: { htmlAttrs: { lang: "fr" } },
     pageTransition: { name: "page", mode: "out-in" }
   },
   router: { options: { scrollBehaviorType: "smooth" } },
@@ -38,12 +37,18 @@ export default defineNuxtConfig({
     experimental: { nativeSqlite: true }
   },
 
-  typescript: { tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } } },
+  typescript: {
+    tsConfig: {
+      compilerOptions: { noUncheckedIndexedAccess: false },
+      // @ts-expect-error TypeScript 7.1 option, unknown to the bundled TSConfig type
+      contentMappers: [{ package: "@vue/content-mapper" }]
+    }
+  },
   vite: { plugins: [tailwindcss()] },
   hooks: {
-    // Without this, `nuxt build` never exits.
-    close: ({ options }) => {
-      if (!options.dev && !options._prepare) process.exit()
+    // @nuxt/content generates #content/components as untyped JavaScript: type-check against a declaration instead.
+    "prepare:types": ({ tsConfig }) => {
+      tsConfig.compilerOptions!.paths!["#content/components"] = ["../types/vendor.d.ts"]
     }
   },
 

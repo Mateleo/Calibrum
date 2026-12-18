@@ -1,4 +1,4 @@
-import type { Rank, Tier } from "@prisma/client"
+import type { Rank, Tier } from "~~/generated/prisma/client"
 
 interface RiotMatch {
   metadata: { matchId: string }
