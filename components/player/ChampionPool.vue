@@ -91,6 +91,7 @@ function sortBy(key: typeof sort.value) {
   sort.value = key
 }
 
+useGlide(useTemplateRef<HTMLElement>("list"))
 const unfolded = ref(false)
 const rare = computed(() => {
   const list = champions.value.filter((champion) => champion.games < MIN_GAMES)
@@ -181,7 +182,7 @@ const rows = computed(() => {
             </th>
           </tr>
         </thead>
-        <TransitionGroup name="rows" tag="tbody">
+        <tbody ref="list">
           <tr v-for="champion in rows" :key="champion.championId" class="transition-colors hover:bg-card">
             <td>
               <div class="flex max-w-[36vw] items-center gap-2 md:gap-3">
@@ -238,7 +239,7 @@ const rows = computed(() => {
               <span v-else class="text-muted">Seul à le jouer</span>
             </td>
           </tr>
-        </TransitionGroup>
+        </tbody>
       </table>
       <button v-if="rare.length" type="button" class="mt-4 btn-quiet" @click="unfolded = !unfolded">
         {{ unfolded ? "Masquer" : "Afficher" }} {{ plural(rare.length, "champion") }} à moins de {{ MIN_GAMES }} games

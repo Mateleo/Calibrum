@@ -22,24 +22,26 @@ const SORTS: Record<string, { label: string; value: (player: LadderPlayer) => nu
   games: { label: "Nombre de games", value: games }
 }
 
+useGlide(useTemplateRef<HTMLElement>("list"))
+
 const matchesRole = (player: LadderPlayer) => !role.value || player.role === role.value
 const sorted = computed(() => {
   const { value } = SORTS[sort.value]
-  return props.ranked.filter(matchesRole).toSorted((a, b) => value(b) - value(a))
+  return props.ranked.toSorted((a, b) => value(b) - value(a))
 })
+const shown = computed(() => sorted.value.filter(matchesRole))
 
-/** Tier headings are rows too, so they glide with the players. */
+/** Tier headings are rows too, so they glide with the players. Filtered-out rows stay mounted, hidden. */
 const rows = computed(() => {
   const list: { key: string; tier?: string; count: number; player?: LadderPlayer; place: number }[] = []
   let tier = ""
-  sorted.value.forEach((player, index) => {
+  for (const player of sorted.value) {
     if (sort.value === "rank" && player.account.tier !== tier) {
       tier = player.account.tier!
-      const count = sorted.value.filter((other) => other.account.tier === tier).length
-      list.push({ key: tier, tier, count, place: 0 })
+      list.push({ key: tier, tier, count: shown.value.filter((p) => p.account.tier === tier).length, place: 0 })
     }
-    list.push({ key: `@${player.name}`, player, count: 0, place: index + 1 })
-  })
+    list.push({ key: `@${player.name}`, player, count: 0, place: shown.value.indexOf(player) + 1 })
+  }
   return list
 })
 const unrankedNames = computed(() => props.unranked.filter(matchesRole).map((player) => player.name))
@@ -79,7 +81,7 @@ function sparkline(values: number[]) {
         </select>
       </label>
     </div>
-    <p class="sr-only" role="status">{{ plural(sorted.length, "joueur") }}</p>
+    <p class="sr-only" role="status">{{ plural(shown.length, "joueur") }}</p>
 
     <table class="ladder w-full text-right whitespace-nowrap">
       <thead class="text-[0.9375rem] text-muted">
@@ -93,8 +95,14 @@ function sparkline(values: number[]) {
           <th class="max-md:hidden">Winrate</th>
         </tr>
       </thead>
-      <TransitionGroup name="rows" tag="tbody" @pointerleave="emit('highlight')">
-        <tr v-for="{ key, tier, count, player, place } in rows" :id="tier" :key="key" class="relative">
+      <tbody ref="list" @pointerleave="emit('highlight')">
+        <tr
+          v-for="{ key, tier, count, player, place } in rows"
+          v-show="place || count"
+          :id="tier"
+          :key="key"
+          class="relative"
+        >
           <td v-if="tier" colspan="7" class="!pt-8 !pb-2.5">
             <div class="flex items-center gap-4">
               <img :src="tierImage(tier)" alt="" class="w-15 md:w-19" />
@@ -174,9 +182,9 @@ function sparkline(values: number[]) {
             </td>
           </template>
         </tr>
-      </TransitionGroup>
+      </tbody>
     </table>
-    <p v-if="!sorted.length" class="py-4 text-muted">Aucun joueur classé sur ce rôle.</p>
+    <p v-if="!shown.length" class="py-4 text-muted">Aucun joueur classé sur ce rôle.</p>
     <div v-if="unrankedNames.length" class="mt-10">
       <h2>Pas encore classés</h2>
       <p class="mt-1.5 text-muted">{{ unrankedNames.join(", ") }}</p>

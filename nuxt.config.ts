@@ -29,7 +29,7 @@ export default defineNuxtConfig({
   image: { domains: ["https://raw.communitydragon.org", "https://cdn.communitydragon.org"] },
   fonts: { families: [{ name: "Instrument Sans", weights: ["400 700"], styles: ["normal"] }] },
 
-  site: { url: "https://calibrum.4esport.fr", name: "Calibrum" },
+  site: { url: "https://calibrum.4esport.fr", name: "Calibrum", defaultLocale: "fr" },
   sitemap: { sources: ["/api/urls"] },
   ogImage: { enabled: false },
 

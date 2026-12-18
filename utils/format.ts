@@ -1,11 +1,19 @@
 const TIME_ZONE = "Europe/Paris"
 const MINUS = "−"
 
-export const formatNumber = (value: number, digits = 0) =>
-  value.toLocaleString("fr-FR", { maximumFractionDigits: digits }).replace("-", MINUS)
+// Building an Intl formatter is slow and pages format thousands of values: keep one per set of options.
+const numberFormat = useMemoize(
+  (digits: number, fixed = false) =>
+    new Intl.NumberFormat("fr-FR", { maximumFractionDigits: digits, minimumFractionDigits: fixed ? digits : 0 })
+)
+const dateFormat = useMemoize(
+  (locale: string, options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(locale, { timeZone: TIME_ZONE, ...options })
+)
 
-export const formatKda = (value: number) =>
-  value.toLocaleString("fr-FR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+export const formatNumber = (value: number, digits = 0) => numberFormat(digits).format(value).replace("-", MINUS)
+
+export const formatKda = (value: number) => numberFormat(2, true).format(value)
 
 export const formatSigned = (value: number, digits = 0) => (value > 0 ? "+" : "") + formatNumber(value, digits)
 
@@ -21,11 +29,10 @@ export const signClass = (value: number) => (value > 0 ? "text-win-text" : value
 export const formatDate = (
   date: string | number | Date,
   options: Intl.DateTimeFormatOptions = { day: "numeric", month: "long" }
-) => new Date(date).toLocaleDateString("fr-FR", { timeZone: TIME_ZONE, ...options })
+) => dateFormat("fr-FR", options).format(new Date(date))
 
 /** Calendar day in Paris, as YYYY-MM-DD. */
-export const dayKey = (date: string | number | Date) =>
-  new Date(date).toLocaleDateString("sv-SE", { timeZone: TIME_ZONE })
+export const dayKey = (date: string | number | Date) => dateFormat("sv-SE", {}).format(new Date(date))
 
 export function timeAgo(date: string) {
   const minutes = Math.max(1, Math.round((Date.now() - Date.parse(date)) / 60_000))
