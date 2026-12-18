@@ -1,89 +1,46 @@
 import tailwindcss from "@tailwindcss/vite"
 
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ["@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@vueuse/nuxt", "@nuxtjs/seo", "@nuxt/content", "shadcn-nuxt"],
+  modules: ["@nuxt/fonts", "@nuxt/image", "@vueuse/nuxt", "@nuxtjs/seo", "@nuxt/content"],
 
+  // Filled at runtime from NUXT_RIOT_API_KEY, NUXT_CUTOFF_FALLBACK and NUXT_PREVIEW_KEY.
   runtimeConfig: {
-    RIOT_API_KEY: process.env.NUXT_RIOT_API_KEY,
-    CURRENT_SEASON: "S16"
-  },
-
-  build: {
-    // reka-ui doit partager l'instance de Vue du bundle serveur,
-    // sinon le SSR plante avec "Cannot read properties of null (reading 'ce')"
-    transpile: ["reka-ui"]
+    RIOT_API_KEY: "",
+    CURRENT_SEASON: "S16",
+    /** "challenger,grandmaster" LP, shown when there is no Riot key to fetch them. */
+    CUTOFF_FALLBACK: "",
+    /** When set, the whole site is refused without this key (see server/plugins/preview-key.ts). */
+    PREVIEW_KEY: ""
   },
 
   app: {
+    head: { htmlAttrs: { lang: "fr" } },
     pageTransition: { name: "page", mode: "out-in" }
   },
+  router: { options: { scrollBehaviorType: "smooth" } },
   css: ["~/assets/css/main.css"],
 
   nitro: {
-    imports: {
-      dirs: ["server/utils/**"]
-    },
-    experimental: {
-      // fix #29 inject onig.wasm warning
-      wasm: true,
-      tasks: true
-    },
-    scheduledTasks: {
-      "*/10 * * * *": ["accounts:refresh"]
-    }
+    imports: { dirs: ["server/utils/**"] },
+    // wasm: @nuxt/content highlighting; tasks: accounts:refresh
+    experimental: { wasm: true, tasks: true },
+    scheduledTasks: { "*/10 * * * *": ["accounts:refresh"] }
   },
-  image: {
-    domains: ["https://raw.communitydragon.org"]
-  },
-  sitemap: {
-    urls: async () => {
-      try {
-        const response = await fetch("https://calibrum.4esport.fr/api/urls")
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`)
-        }
-        const urls = await response.json()
-        return urls
-      } catch (error) {
-        console.error("Error fetching URLs:", error)
-        return []
-      }
-    }
-  },
+
+  image: { domains: ["https://raw.communitydragon.org", "https://cdn.communitydragon.org"] },
+  fonts: { families: [{ name: "Instrument Sans", weights: ["400 700"], styles: ["normal"] }] },
+
+  site: { url: "https://calibrum.4esport.fr", name: "Calibrum" },
+  sitemap: { sources: ["/api/urls"] },
   ogImage: { enabled: false },
-  site: {
-    url: "https://calibrum.4esport.fr",
-    name: "Calibrum"
-  },
-  fonts: {
-    defaults: {
-      weights: [200, 300, 400, 500, 600, 700]
-    }
-  },
+
   content: {
-    build: {
-      markdown: {
-        toc: {
-          depth: 3,
-          searchDepth: 3
-        },
-        highlight: {
-          langs: ["sh", "js", "ts"],
-          theme: "ayu-dark"
-        }
-      }
-    },
-    experimental: {
-      nativeSqlite: true
-    }
+    build: { markdown: { toc: { depth: 3, searchDepth: 3 } } },
+    experimental: { nativeSqlite: true }
   },
-  typescript: {
-    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } }
-  },
-  vite: {
-    plugins: [tailwindcss()]
-  },
+
+  typescript: { tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } } },
+  vite: { plugins: [tailwindcss()] },
   hooks: {
     close: (nuxt) => {
       if (!nuxt.options._prepare) process.exit()

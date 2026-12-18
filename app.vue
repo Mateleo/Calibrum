@@ -1,69 +1,21 @@
 <script lang="ts" setup>
+const description = "Le ladder SoloQ des joueurs de 4eSport : rangs, LP, champions et historique."
+
+useHead({ titleTemplate: (title) => (title && title !== "Calibrum" ? `${title} | Calibrum` : "Calibrum") })
 useSeoMeta({
-  title: "Calibrum 🌠",
-  titleTemplate: "Calibrum 🌠",
-  twitterTitle: "Calibrum 🌠",
-  ogTitle: "Calibrum 🌠",
-  description: "Calibrum : La nouvelle référence pour les joueurs LoL de 4eSport.",
-  ogDescription: "Calibrum : La nouvelle référence pour les joueurs LoL de 4eSport.",
-  twitterDescription: "Calibrum : La nouvelle référence pour les joueurs LoL de 4eSport.",
-  themeColor: "#0EA5E9",
+  description,
+  ogDescription: description,
   ogImage: "https://calibrum.4esport.fr/img/logo.png",
   ogType: "website",
-  twitterCard: "summary",
-  twitterImage: "https://calibrum.4esport.fr/img/logo.png",
-  ogUrl: "https://calibrum.4esport.fr",
   ogLocale: "fr_FR",
-  msapplicationTileColor: "#0EA5E9",
-  author: "Mateleo",
-  ogSiteName: "Calibrum 🌠",
-  twitterSite: "Calibrum 🌠",
-  twitterCreator: "Mateleo",
-  appleMobileWebAppTitle: "Calibrum 🌠"
-})
-
-const { active: snow } = useSnow()
-
-useHead({
-  htmlAttrs: {
-    lang: "en",
-    class: () => (snow.value ? "snow" : "")
-  },
-  bodyAttrs: {
-    class: "dark bg-[#12171c]"
-  },
-  link: [
-    {
-      rel: "icon",
-      type: "image/png",
-      href: "/favicon.ico"
-    }
-  ]
+  twitterCard: "summary",
+  themeColor: "#0d2730"
 })
 </script>
+
 <template>
-  <NuxtLoadingIndicator />
+  <NuxtLoadingIndicator color="var(--color-primary)" :height="2" />
   <NuxtLayout>
-    <NuxtPage></NuxtPage>
+    <NuxtPage />
   </NuxtLayout>
 </template>
-
-<style>
-:root {
-  background-color: #12171c;
-  color: white;
-  font-family: "Poppins";
-  color-scheme: dark;
-}
-
-.page-enter-active,
-.page-leave-active {
-  transition: all 0.15s;
-}
-
-.page-enter-from,
-.page-leave-to {
-  opacity: 0;
-  filter: blur(0.2rem);
-}
-</style>
