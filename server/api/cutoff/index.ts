@@ -1,36 +1,46 @@
-import { fetchApexPLayers } from "~/server/utils/riot_connector/riot_connector"
-
 const CHALL_PLAYERS = 300
 const GM_PLAYERS = 700
+const fetchApex = (tier: "challenger" | "grandmaster" | "master") =>
+  riot<{ entries: { leaguePoints: number }[] }>(`${RIOT_EUW}/lol/league/v4/${tier}leagues/by-queue/RANKED_SOLO_5x5`)
 
-export default defineCachedEventHandler(
+function parseCutoffFallback(raw: unknown) {
+  if (typeof raw !== "string") return null
+  const parts = raw.split(",").map((part) => part.trim())
+  if (parts.length !== 2 || !parts[0] || !parts[1]) return null
+  const [chall, gm] = parts.map(Number)
+  return Number.isFinite(chall) && Number.isFinite(gm) ? { chall, gm } : null
+}
+
+const loadCutoff = defineCachedFunction(
   async () => {
-    const challengers = await fetchApexPLayers("challenger")
-    const grandmasters = await fetchApexPLayers("grandmaster")
-    const masters = await fetchApexPLayers("master")
-
-    const players = [...challengers.entries, ...grandmasters.entries, ...masters.entries]
-
-    const sortedPlayers = players.sort((a, b) => {
-      if (a.leaguePoints === b.leaguePoints) return 0
-      return a.leaguePoints > b.leaguePoints ? -1 : 1
-    })
-
-    const newChalls = sortedPlayers.slice(0, CHALL_PLAYERS)
-    const newGM = sortedPlayers.slice(
-      0,
-      challengers.entries.length < CHALL_PLAYERS ? challengers.entries.length + GM_PLAYERS : CHALL_PLAYERS + GM_PLAYERS
-    )
-
-    const chall = newChalls.at(-1)!.leaguePoints + 1
-    const gm = newGM.at(-1)!.leaguePoints + 1
-
-    return {
-      chall: chall > 500 ? chall : 500,
-      gm: gm > 200 ? gm : 200
+    try {
+      const [challengers, grandmasters, masters] = await Promise.all(
+        (["challenger", "grandmaster", "master"] as const).map(fetchApex)
+      )
+      const sorted = [...challengers.entries, ...grandmasters.entries, ...masters.entries].toSorted(
+        (a, b) => b.leaguePoints - a.leaguePoints
+      )
+      const challCutoff = (sorted.slice(0, CHALL_PLAYERS).at(-1)?.leaguePoints ?? 0) + 1
+      const gmCount = Math.min(challengers.entries.length, CHALL_PLAYERS) + GM_PLAYERS
+      const gmCutoff = (sorted.slice(0, gmCount).at(-1)?.leaguePoints ?? 0) + 1
+      return { chall: Math.max(500, challCutoff), gm: Math.max(200, gmCutoff) }
+    } catch (error) {
+      console.error("[cutoff]", error)
+      return null
     }
   },
   {
-    maxAge: 60 * 30
+    name: "cutoff",
+    maxAge: 60 * 30,
+    swr: false,
+    validate: (entry) => entry.value !== null && entry.value !== undefined
   }
 )
+
+export default defineEventHandler(() => {
+  if (!hasRiotKey()) {
+    const config: Record<string, unknown> = useRuntimeConfig()
+    return parseCutoffFallback(config.CUTOFF_FALLBACK)
+  }
+  return loadCutoff()
+})
