@@ -22,8 +22,8 @@ const facts = computed(() => {
     ["KDA", formatKda(w.kda)],
     ["Win streak", plural(w.winStreak, "game")],
     ["Lose streak", plural(w.lossStreak, "game")],
-    ["Kills, morts, assists", [w.kills, w.deaths, w.assists].map((n) => formatNumber(n)).join(" / ")],
-    ["Dodges", formatNumber(w.dodges)]
+    ["Dodges", formatNumber(w.dodges)],
+    ["Kills, morts, assists", [w.kills, w.deaths, w.assists].map((n) => formatNumber(n)).join(" / ")]
   ]
 })
 const dayFacts = computed(() => {
@@ -207,11 +207,14 @@ const dayFacts = computed(() => {
 .facts {
   @apply mt-10 grid grid-cols-2 gap-x-14 gap-y-5 md:flex md:flex-wrap;
 
+  div:last-child {
+    @apply max-md:col-span-2;
+  }
   dt {
     @apply text-muted;
   }
   dd {
-    @apply text-[1.625rem] leading-snug font-[560] break-words;
+    @apply text-[1.375rem] leading-snug font-[560] break-words md:text-[1.625rem];
   }
 }
 .rise {
