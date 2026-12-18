@@ -99,8 +99,7 @@ const dayFacts = computed(() => {
           <figure class="relative aspect-video overflow-hidden rounded-lg">
             <NuxtImg
               :src="championSplash(recap.champions[0].id)"
-              width="1280"
-              format="webp"
+              preset="splash"
               alt=""
               class="size-full object-cover"
             />
@@ -157,10 +156,7 @@ const dayFacts = computed(() => {
             Son profil : {{ recap.twin.persona }}. {{ plural(recap.twin.games, "game") }},
             {{ formatPercent(recap.twin.winrate) }} de winrate.
           </p>
-          <NuxtLink
-            :to="`/player/${encodeURIComponent(recap.twin.name)}?tab=wrapped`"
-            class="mt-4 btn hover:bg-foreground/85"
-          >
+          <NuxtLink :to="`${playerPath(recap.twin.name)}?tab=wrapped`" class="mt-4 btn hover:bg-foreground/85">
             Voir son Wrapped
           </NuxtLink>
         </div>

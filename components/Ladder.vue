@@ -33,20 +33,31 @@ const shown = computed(() => sorted.value.filter(matchesRole))
 
 /** Tier headings are rows too, so they glide with the players. Filtered-out rows stay mounted, hidden. */
 const rows = computed(() => {
-  const list: { key: string; tier?: string; count: number; player?: LadderPlayer; place: number }[] = []
+  const list: {
+    key: string
+    tier?: string
+    count: number
+    player?: LadderPlayer
+    place: number
+    spark?: ReturnType<typeof sparkline>
+  }[] = []
   let tier = ""
   for (const player of sorted.value) {
     if (sort.value === "rank" && player.account.tier !== tier) {
       tier = player.account.tier!
       list.push({ key: tier, tier, count: shown.value.filter((p) => p.account.tier === tier).length, place: 0 })
     }
-    list.push({ key: `@${player.name}`, player, count: 0, place: shown.value.indexOf(player) + 1 })
+    const place = shown.value.indexOf(player) + 1
+    list.push({ key: `@${player.name}`, player, count: 0, place, spark: sparks.value.get(player) })
   }
   return list
 })
+/** Drawn once per load, not on every sort or filter. */
+const sparks = computed(() => new Map(props.ranked.map((player) => [player, sparkline(player.spark)])))
 const unrankedNames = computed(() => props.unranked.filter(matchesRole).map((player) => player.name))
 
 function sparkline(values: number[]) {
+  if (!values.length) return
   const low = Math.min(...values)
   const span = Math.max(...values) - low || 1
   const points = values.map((value, index) => [(index / (values.length - 1)) * 90, 26 - ((value - low) / span) * 24])
@@ -97,7 +108,7 @@ function sparkline(values: number[]) {
       </thead>
       <tbody ref="list" @pointerleave="emit('highlight')">
         <tr
-          v-for="{ key, tier, count, player, place } in rows"
+          v-for="{ key, tier, count, player, place, spark } in rows"
           v-show="place || count"
           :id="tier"
           :key="key"
@@ -120,15 +131,13 @@ function sparkline(values: number[]) {
               <div class="flex max-w-[44vw] min-w-0 items-center gap-2.5 md:gap-3">
                 <NuxtImg
                   :src="player.account.profileIcon"
-                  width="76"
-                  height="76"
-                  format="webp"
+                  preset="avatar"
                   alt=""
                   loading="lazy"
                   class="size-9.5 avatar"
                 />
                 <NuxtLink
-                  :to="`/player/${encodeURIComponent(player.name)}`"
+                  :to="playerPath(player.name)"
                   class="truncate text-[1.0625rem] font-[560] after:absolute after:inset-0 after:rounded-lg"
                 >
                   {{ player.name }}
@@ -153,20 +162,15 @@ function sparkline(values: number[]) {
               }}{{ formatNumber(player.account.LP ?? 0) }}
             </td>
             <td class="max-md:hidden">
-              <svg
-                v-if="player.spark.length"
-                viewBox="0 0 96 28"
-                aria-hidden="true"
-                class="ml-auto h-7 w-24 overflow-visible"
-              >
+              <svg v-if="spark" viewBox="0 0 96 28" aria-hidden="true" class="ml-auto h-7 w-24 overflow-visible">
                 <polyline
-                  :points="sparkline(player.spark).path"
+                  :points="spark.path"
                   fill="none"
                   stroke="var(--color-muted)"
                   stroke-width="1.75"
                   stroke-linejoin="round"
                 />
-                <circle cx="90" :cy="sparkline(player.spark).end" r="3.5" fill="var(--color-primary)" />
+                <circle cx="90" :cy="spark.end" r="3.5" fill="var(--color-primary)" />
               </svg>
             </td>
             <td

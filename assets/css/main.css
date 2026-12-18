@@ -95,22 +95,18 @@
 }
 
 /* Motion. Every transition animates opacity and transform only. */
-.page-enter-active,
 .swap-enter-active {
   transition:
     opacity 220ms var(--ease-out),
     transform 220ms var(--ease-out);
 }
-.page-leave-active,
 .swap-leave-active {
   transition: opacity 110ms ease-in;
 }
-.page-enter-from,
 .swap-enter-from {
   opacity: 0;
   transform: translateY(8px);
 }
-.page-leave-to,
 .swap-leave-to {
   opacity: 0;
 }

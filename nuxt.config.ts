@@ -14,7 +14,7 @@ export default defineNuxtConfig({
   },
 
   app: {
-    pageTransition: { name: "page", mode: "out-in" }
+    pageTransition: { name: "swap", mode: "out-in" }
   },
   router: { options: { scrollBehaviorType: "smooth" } },
   css: ["~/assets/css/main.css"],
@@ -25,12 +25,22 @@ export default defineNuxtConfig({
     scheduledTasks: { "*/10 * * * *": ["accounts:refresh"] }
   },
 
-  image: { domains: ["https://raw.communitydragon.org", "https://cdn.communitydragon.org"] },
+  image: {
+    domains: ["https://raw.communitydragon.org", "https://cdn.communitydragon.org"],
+    // Twice the largest size each is shown at, for sharp screens.
+    presets: {
+      avatar: { modifiers: { format: "webp", width: 76, height: 76 } },
+      icon: { modifiers: { format: "webp", width: 112, height: 112 } },
+      splash: { modifiers: { format: "webp", width: 1280 } }
+    }
+  },
   fonts: { families: [{ name: "Instrument Sans", weights: ["400 700"], styles: ["normal"] }] },
 
   site: { url: "https://calibrum.4esport.fr", name: "Calibrum", defaultLocale: "fr" },
   sitemap: { sources: ["/api/urls"] },
   ogImage: { enabled: false },
+  // Social cards come from the og: tags; the automatic twitter:card asks for a large image the site does not have.
+  seo: { automaticTwitterTags: false },
 
   content: {
     build: { markdown: { toc: { depth: 3, searchDepth: 3 } } },

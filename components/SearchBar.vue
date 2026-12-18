@@ -37,7 +37,7 @@ async function submit() {
   const player = results.value[selected.value]
   if (!player) return
   close()
-  await navigateTo(`/player/${encodeURIComponent(player.name)}`)
+  await navigateTo(playerPath(player.name))
 }
 </script>
 
@@ -91,12 +91,12 @@ async function submit() {
             role="option"
             tabindex="-1"
             :aria-selected="index === selected"
-            :to="`/player/${encodeURIComponent(player.name)}`"
+            :to="playerPath(player.name)"
             class="flex items-center gap-3 rounded-md p-2 aria-selected:bg-border"
             @mousemove="selected = index"
             @click="close"
           >
-            <NuxtImg :src="player.profileIcon" width="76" height="76" format="webp" alt="" class="size-9 avatar" />
+            <NuxtImg :src="player.profileIcon" preset="avatar" alt="" class="size-9 avatar" />
             <span class="min-w-0">
               <span class="block truncate">{{ player.name }}</span>
               <small class="block truncate text-sm text-muted">{{ player.accounts[0] }}</small>

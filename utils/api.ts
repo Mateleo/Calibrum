@@ -1,9 +1,6 @@
-/** Shapes of the API responses, read from the endpoints themselves. */
-export type Leaderboard = NonNullable<Awaited<ReturnType<typeof getLeaderboard>>>
-export type LadderPlayer = Leaderboard["players"][number]
-export type PlayerProfile = NonNullable<Awaited<ReturnType<typeof getPlayer>>>
-export type PlayerAccount = PlayerProfile["accounts"][number]
-export type LpUpdate = PlayerAccount["lpUpdates"][number]
+import type { InternalApi } from "nitropack/types"
 
-const getLeaderboard = () => $fetch("/api/leaderboard")
-const getPlayer = () => $fetch("/api/player/:player")
+/** Shapes of the API responses, read from the endpoints themselves. */
+export type LadderPlayer = InternalApi["/api/leaderboard"]["default"]["players"][number]
+export type PlayerAccount = InternalApi["/api/player/:player"]["default"]["accounts"][number]
+export type LpUpdate = PlayerAccount["lpUpdates"][number]

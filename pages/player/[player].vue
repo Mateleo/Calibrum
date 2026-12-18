@@ -46,8 +46,7 @@ useSeoMeta({
           v-if="mainChampion"
           :key="mainChampion"
           :src="championSplash(mainChampion)"
-          width="1280"
-          format="webp"
+          preset="splash"
           alt=""
           class="splash absolute inset-x-0 top-0 h-[470px] w-full object-cover object-[50%_18%] opacity-50 md:left-[30%] md:h-full md:w-[70%] md:opacity-75"
         />
@@ -124,7 +123,7 @@ useSeoMeta({
               class="flex min-h-11 items-center gap-2.5 rounded-lg py-1 pr-3.5 pl-1.5 text-left transition hover:bg-card/60 active:scale-[0.98] max-md:w-full"
               @click="accountIndex = index"
             >
-              <NuxtImg :src="item.profileIcon" width="76" height="76" format="webp" alt="" class="size-8.5 avatar" />
+              <NuxtImg :src="item.profileIcon" preset="avatar" alt="" class="size-8.5 avatar" />
               <span> {{ item.name }} <span class="text-muted">niv. {{ item.sumonerLvl }}</span> </span>
             </button>
           </SlideGroup>

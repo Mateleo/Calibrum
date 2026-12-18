@@ -8,10 +8,11 @@ WORKDIR /app
 # Enable pnpm via corepack
 RUN corepack enable pnpm
 
-# Copy package management files (pnpm-workspace.yaml carries the allowed build scripts for pnpm 11)
+# Copy package management files (pnpm-workspace.yaml carries the allowed build scripts)
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 
-# Copy Prisma schema (needed for installation/generation)
+# Copy the Prisma schema and config (the postinstall generates the client)
+COPY prisma.config.ts ./
 COPY prisma ./prisma/
 
 # Install dependencies

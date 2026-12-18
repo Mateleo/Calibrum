@@ -14,6 +14,18 @@ export const TIERS = [
 
 export const ROLES = { top: "Top", jungle: "Jungle", mid: "Mid", adc: "ADC", support: "Support" }
 
+/** Where Grandmaster and Challenger start this season, in LP above Master. */
+export type Cutoff = { gm: number; chall: number }
+export const apexLines = (cutoff?: Cutoff | null) =>
+  cutoff
+    ? [
+        { tier: "GRANDMASTER", label: "Grandmaster", short: "GM", lp: cutoff.gm },
+        { tier: "CHALLENGER", label: "Challenger", short: "Chall", lp: cutoff.chall }
+      ]
+    : []
+
+export const playerPath = (name: string) => `/player/${encodeURIComponent(name)}`
+
 export const tierLabel = (tier: string) => tier.charAt(0) + tier.slice(1).toLowerCase()
 export const tierImage = (tier: string) => `/img/tiers/${tier.toLowerCase()}.webp`
 export const isApex = (tier: string) => ["MASTER", "GRANDMASTER", "CHALLENGER"].includes(tier)

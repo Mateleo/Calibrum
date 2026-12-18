@@ -23,8 +23,7 @@ useSeoMeta({ title: "Blog", description: "Les nouveautés de Calibrum, racontée
       <div class="overflow-hidden rounded-lg">
         <NuxtImg
           :src="articles[0].image"
-          width="1280"
-          format="webp"
+          preset="splash"
           alt=""
           class="w-full transition-transform duration-400 ease-out group-hover:scale-102"
         />

@@ -5,7 +5,7 @@ const props = defineProps<{
   players: LadderPlayer[]
   role: string
   highlighted?: string
-  cutoff: { chall: number; gm: number } | null
+  cutoff: Cutoff | null
 }>()
 defineEmits<{ tier: [key: string] }>()
 
@@ -14,14 +14,7 @@ const plot = useTemplateRef("plot")
 const { width, height } = useElementSize(plot)
 const hovered = ref<string>()
 
-const lines = computed(() =>
-  props.cutoff
-    ? [
-        { tier: "grandmaster", label: "Grandmaster", short: "GM", lp: props.cutoff.gm },
-        { tier: "challenger", label: "Challenger", short: "Chall", lp: props.cutoff.chall }
-      ]
-    : []
-)
+const lines = computed(() => apexLines(props.cutoff))
 
 /** The scale runs from the lowest tier in the club to a little above Challenger (or the leader). */
 const range = computed(() => {
@@ -110,7 +103,7 @@ const tip = computed(() => avatars.value.find(({ player, spot }) => spot && play
         <NuxtLink
           v-for="avatar in avatars"
           :key="avatar.player.name"
-          :to="`/player/${encodeURIComponent(avatar.player.name)}`"
+          :to="playerPath(avatar.player.name)"
           tabindex="-1"
           aria-hidden="true"
           class="who absolute bottom-0 left-0"
@@ -123,7 +116,7 @@ const tip = computed(() => avatars.value.find(({ player, spot }) => spot && play
           }"
           @pointerenter="hovered = avatar.player.name"
         >
-          <NuxtImg :src="avatar.player.account.profileIcon" width="76" height="76" format="webp" alt="" />
+          <NuxtImg :src="avatar.player.account.profileIcon" preset="avatar" alt="" />
         </NuxtLink>
       </template>
 

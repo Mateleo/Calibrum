@@ -15,8 +15,9 @@ const loadPredictions = defineCachedFunction(
       }
     })
 
-    // One call per account to the prediction service: in parallel, or a cold cache takes half a minute.
-    const predictions = await Promise.all(accounts.map((account) => fetchLpcPrediction(account.id)))
+    // One call at a time: the prediction service answers one request at a time and slows down under parallel calls.
+    const predictions: (number[] | null)[] = []
+    for (const account of accounts) predictions.push(await fetchLpcPrediction(account.id))
     if (accounts.length > 0 && predictions.every((prediction) => prediction === null)) return null
     return accounts
       .flatMap((account, index) => {
@@ -30,7 +31,8 @@ const loadPredictions = defineCachedFunction(
   {
     name: "predictions",
     maxAge: 60 * 60 * 24,
-    swr: false,
+    // A refresh takes half a minute: serve yesterday's predictions while it runs.
+    swr: true,
     validate: (entry) => entry.value !== null && entry.value !== undefined
   }
 )

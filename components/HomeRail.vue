@@ -72,11 +72,7 @@ const bars = computed(() => {
           :key="bar.name"
           class="grid grid-cols-[minmax(0,7.2rem)_1fr] items-center gap-3 py-1 leading-[22px]"
         >
-          <NuxtLink
-            :to="`/player/${encodeURIComponent(bar.player)}`"
-            :title="bar.name"
-            class="truncate hover:underline"
-          >
+          <NuxtLink :to="playerPath(bar.player)" :title="bar.name" class="truncate hover:underline">
             {{ bar.player }}
           </NuxtLink>
           <span class="relative h-5.5">
@@ -102,8 +98,8 @@ const bars = computed(() => {
       >
         <NuxtImg
           :src="championSplash(PLAYER_OF_THE_YEAR.champion)"
+          preset="splash"
           width="700"
-          format="webp"
           alt=""
           loading="lazy"
           class="size-full object-cover object-[60%_20%] transition-transform duration-400 ease-out group-hover:scale-104"

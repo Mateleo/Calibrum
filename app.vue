@@ -5,7 +5,7 @@ useHead({ titleTemplate: (title) => (title && title !== "Calibrum" ? `${title} |
 useSeoMeta({
   description,
   ogDescription: description,
-  ogImage: "https://calibrum.4esport.fr/img/logo.png",
+  ogImage: { url: "https://calibrum.4esport.fr/img/logo.png", width: 128, height: 128 },
   ogType: "website",
   ogLocale: "fr_FR",
   themeColor: "#0d2730"

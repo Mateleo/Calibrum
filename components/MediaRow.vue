@@ -18,19 +18,13 @@ defineProps<{
       :src="image"
       :alt="alt ?? ''"
       :title="alt"
-      width="112"
-      height="112"
-      format="webp"
+      preset="icon"
       loading="lazy"
       class="avatar transition-transform group-has-[a:hover]:scale-105"
       :class="size ? 'size-14' : 'size-10.5'"
     />
     <div class="min-w-0 flex-1">
-      <NuxtLink
-        v-if="to"
-        :to="`/player/${encodeURIComponent(to)}`"
-        class="font-semibold after:absolute after:inset-0 hover:underline"
-      >
+      <NuxtLink v-if="to" :to="playerPath(to)" class="font-semibold after:absolute after:inset-0 hover:underline">
         {{ title }}
       </NuxtLink>
       <b v-else class="font-semibold">{{ title }}</b>

@@ -20,59 +20,39 @@ const archetype = computed(() => {
 
 /** One champion per highlight, in order of priority. */
 const highlights = computed(() => {
-  const used = new Set<number>()
   const eligible = champions.value.filter((champion) => champion.games >= 3)
   const best = (score: (champion: Champion) => number) => eligible.toSorted((a, b) => score(b) - score(a))
-  const free = (champion: Champion) => !used.has(champion.championId)
-  const recentWins = (champion: Champion) => champion.form.filter((result) => result === "W").length
+  const wins = (champion: Champion) => champion.form.filter((result) => result === "W").length
   const list: { champion: Champion; label: string; value: string; detail: string; tone?: number }[] = []
-  const add = (
-    champion: Champion | undefined,
-    highlight: (champion: Champion) => Omit<(typeof list)[number], "champion">
-  ) => {
+  const free = (champion: Champion) => !list.some((item) => item.champion === champion)
+  const add = (label: string, champion: Champion | undefined, show: (c: Champion) => [string, string, number?]) => {
     if (!champion) return
-    used.add(champion.championId)
-    list.push({ champion, ...highlight(champion) })
+    const [value, detail, tone] = show(champion)
+    list.push({ champion, label, value, detail, tone })
   }
 
-  add(eligible[0], (c) => ({
-    label: "Comfort pick",
-    value: plural(c.games, "game"),
-    detail: `${formatPercent(c.winrate)} de winrate`
-  }))
-  add(best((c) => c.netLp).filter((c) => c.netLp > 0)[0], (c) => ({
-    label: "LP printer",
-    value: `${formatSigned(c.netLp)} LP`,
-    detail: `${formatSigned(c.avgLp, 1)} LP par game`,
-    tone: c.netLp
-  }))
+  add("Comfort pick", eligible[0], (c) => [plural(c.games, "game"), `${formatPercent(c.winrate)} de winrate`])
   add(
+    "LP printer",
+    best((c) => c.netLp).find((c) => c.netLp > 0),
+    (c) => [`${formatSigned(c.netLp)} LP`, `${formatSigned(c.avgLp, 1)} LP par game`, c.netLp]
+  )
+  add(
+    "Cursed pick",
     best((c) => -c.netLp)
-      .filter((c) => c.netLp < 0)
       .slice(0, 1)
-      .find(free),
-    (c) => ({
-      label: "Cursed pick",
-      value: `${formatSigned(c.netLp)} LP`,
-      detail: `en ${plural(c.games, "game")}`,
-      tone: c.netLp
-    })
+      .find((c) => c.netLp < 0 && free(c)),
+    (c) => [`${formatSigned(c.netLp)} LP`, `en ${plural(c.games, "game")}`, c.netLp]
   )
   add(
+    "Hidden gem",
     best((c) => c.winrate).find((c) => free(c) && c.winrate >= 60),
-    (c) => ({
-      label: "Hidden gem",
-      value: formatPercent(c.winrate),
-      detail: `en ${plural(c.games, "game")} seulement`
-    })
+    (c) => [formatPercent(c.winrate), `en ${plural(c.games, "game")} seulement`]
   )
   add(
-    champions.value.find((c) => free(c) && c.games >= 5 && recentWins(c) >= 4 && c.recent),
-    (c) => ({
-      label: "On fire",
-      value: `${recentWins(c)} sur 5`,
-      detail: "victoires récentes"
-    })
+    "On fire",
+    champions.value.find((c) => free(c) && c.games >= 5 && wins(c) >= 4 && c.recent),
+    (c) => [`${wins(c)} sur 5`, "victoires récentes"]
   )
   return list
 })
@@ -188,9 +168,7 @@ const rows = computed(() => {
               <div class="flex max-w-[36vw] items-center gap-2 md:gap-3">
                 <NuxtImg
                   :src="championIcon(champion.championId)"
-                  width="112"
-                  height="112"
-                  format="webp"
+                  preset="icon"
                   alt=""
                   loading="lazy"
                   class="size-7.5 avatar max-[360px]:hidden md:size-9.5"

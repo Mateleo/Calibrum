@@ -78,12 +78,7 @@ const dates = computed(() => {
   })
 })
 const limits = computed(() =>
-  cutoff.value
-    ? [
-        { name: compact.value ? "GM" : "Grandmaster", lp: cutoff.value.gm },
-        { name: compact.value ? "Chall" : "Challenger", lp: cutoff.value.chall }
-      ].filter(({ lp }) => MASTER_LPC + lp > target.value[2] && MASTER_LPC + lp < target.value[3])
-    : []
+  apexLines(cutoff.value).filter(({ lp }) => MASTER_LPC + lp > target.value[2] && MASTER_LPC + lp < target.value[3])
 )
 const bestAnchor = computed(() => {
   const at = x(best.value.time)
@@ -144,7 +139,7 @@ function onPointer(event: PointerEvent) {
             <line :x1="frame.left" :x2="frame.right" stroke="var(--color-secondary)" />
             <text :x="frame.left - 10" y="5" text-anchor="end">{{ rankTick(lpc) }}</text>
           </g>
-          <g v-for="limit in limits" :key="limit.name" :transform="`translate(0 ${y(MASTER_LPC + limit.lp)})`">
+          <g v-for="limit in limits" :key="limit.tier" :transform="`translate(0 ${y(MASTER_LPC + limit.lp)})`">
             <line
               :x1="frame.left"
               :x2="frame.right"
@@ -152,7 +147,9 @@ function onPointer(event: PointerEvent) {
               stroke-width="1.5"
               stroke-dasharray="6 4"
             />
-            <text class="strong" :x="frame.left + 4" y="-7">{{ limit.name }} {{ formatNumber(limit.lp) }} LP</text>
+            <text class="strong" :x="frame.left + 4" y="-7">
+              {{ compact ? limit.short : limit.label }} {{ formatNumber(limit.lp) }} LP
+            </text>
           </g>
         </TransitionGroup>
         <text v-for="date in dates" :key="date.x" :x="date.x" :y="frame.bottom + 24" :text-anchor="date.anchor">

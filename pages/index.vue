@@ -15,9 +15,10 @@ const headline = computed(() => {
   const start = `${leader.name} mène le ladder`
   const lp = (leader.account.LPC ?? 0) - MASTER_LPC
   if (!cutoff.value) return `${start}, ${formatRank(leader.account.tier!, leader.account.rank, leader.account.LP)}`
-  if (lp >= cutoff.value.chall) return `${start}, au-dessus de Challenger`
-  const [goal, name] = lp >= cutoff.value.gm ? [cutoff.value.chall, "Challenger"] : [cutoff.value.gm, "Grandmaster"]
-  return `${start}, à ${formatNumber(goal - lp)}\u00a0LP de ${name}`
+  const next = apexLines(cutoff.value).find((line) => lp < line.lp)
+  return next
+    ? `${start}, à ${formatNumber(next.lp - lp)}\u00a0LP de ${next.label}`
+    : `${start}, au-dessus de Challenger`
 })
 
 useSeoMeta({ title: "Calibrum", ogTitle: "Calibrum, le ladder de 4eSport" })
