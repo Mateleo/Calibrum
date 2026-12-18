@@ -1,61 +1,61 @@
-import { Season, type Player } from "@prisma/client"
-
 export default defineEventHandler(async (event) => {
-  const params = event.context.params
+  const rawPlayer = getRouterParam(event, "player")
+  if (!rawPlayer) throw createError({ statusCode: 400, statusMessage: "player is required" })
 
-  if (!params) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `params not found`
-    })
-  }
-
-  let player:
-    | (Player & {
-        isLive?: boolean
-        mostPlayedChamp?: number
-      })
-    | null = await getPlayerByName(decodeURI(params.player))
-
-  if (!player) {
-    throw createError({
-      statusCode: 404,
-      statusMessage: `player ${params.player} not found`
-    })
-  }
-
-  player.isLive = (await getPlayerLiveGame(player?.discordId)) ? true : false
-
-  const accounts = await getAccountsByPlayer(player.discordId)
-  // player.mostPlayedChamp = accounts.length>0 ? await getMostPlayedChampByAccount(accounts[0].puuid ?? "test", accounts[0].name) : undefined
-
-  const accountsWithLpUpdates = await Promise.all(
-    accounts.map(async (account) => {
-      const lpUpdatesRaw = await prisma.lpUpdateS142.findMany({
-        where: {
-          season: useRuntimeConfig().CURRENT_SEASON as Season,
-          accountId: account.id
-        },
-        orderBy: {
-          date: "desc"
+  const playerName = safeDecode(rawPlayer)
+  const player = await prisma.player.findFirst({
+    where: { name: { equals: playerName, mode: "insensitive" } },
+    select: {
+      discordId: true,
+      name: true,
+      role: true,
+      Account: {
+        select: {
+          ...ACCOUNT_PUBLIC_SELECT,
+          sumonerLvl: true,
+          LpUpdate: {
+            where: { season: currentSeason() },
+            orderBy: { date: "asc" },
+            select: {
+              date: true,
+              LPC: true,
+              LP: true,
+              tier: true,
+              rank: true,
+              lastUpdateDiff: true,
+              isDodge: true,
+              championId: true,
+              championName: true,
+              kill: true,
+              death: true,
+              assist: true
+            }
+          }
         }
-      })
-      const lpUpdates = lpUpdatesRaw.map((lpupdate) => {
-        const { id, accountId, ...lpupdateReponse } = lpupdate
-        return lpupdateReponse
-      })
-      const { playerDiscordId, ...accountWithoutDiscordId } = account
-      return {
-        ...accountWithoutDiscordId,
-        lpUpdates
       }
-    })
-  )
+    }
+  })
+  if (!player) throw createError({ statusCode: 404, statusMessage: `player ${playerName} not found` })
 
-  const { discordId, ...playerWithoutDiscordId } = player
+  const accounts = player.Account.toSorted(compareAccounts).map(({ LpUpdate, ...account }) => ({
+    ...account,
+    lpUpdates: LpUpdate
+  }))
+  const best = accounts[0]
 
-  return {
-    ...playerWithoutDiscordId,
-    accounts: accountsWithLpUpdates
-  }
+  const [isLive, place] = await Promise.all([
+    isPlayerLive(accounts.map((a) => a.id)),
+    best?.tier != null
+      ? prisma.player
+          .count({
+            where: {
+              discordId: { not: player.discordId },
+              Account: { some: { tier: { not: null }, LPC: { gt: best.LPC ?? 0 } } }
+            }
+          })
+          .then((higher) => higher + 1)
+      : Promise.resolve(null)
+  ])
+
+  return { name: player.name, role: player.role, isLive, place, accounts }
 })
