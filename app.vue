@@ -8,7 +8,6 @@ useSeoMeta({
   ogImage: "https://calibrum.4esport.fr/img/logo.png",
   ogType: "website",
   ogLocale: "fr_FR",
-  twitterCard: "summary",
   themeColor: "#0d2730"
 })
 </script>

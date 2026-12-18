@@ -8,7 +8,11 @@ const sort = defineModel<string>("sort", { required: true })
 
 const games = ({ account }: LadderPlayer) => (account.wins ?? 0) + (account.losses ?? 0)
 const SORTS: Record<string, { label: string; value: (player: LadderPlayer) => number }> = {
-  rank: { label: "Rang", value: (player) => player.account.LPC ?? 0 },
+  // LP alone can put a Master above a Grandmaster until the daily promotions: tier comes first.
+  rank: {
+    label: "Rang",
+    value: ({ account }) => ["GRANDMASTER", "CHALLENGER"].indexOf(account.tier!) * 1e5 + (account.LPC ?? 0)
+  },
   week: { label: "LP sur 7 jours", value: (player) => player.lp7d },
   // Below 20 games a winrate says little: those players go last.
   winrate: {

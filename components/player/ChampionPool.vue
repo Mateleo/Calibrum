@@ -97,9 +97,10 @@ const rare = computed(() => {
   return list.length === champions.value.length ? [] : list
 })
 const rows = computed(() => {
-  const order = (a: Champion, b: Champion) => (ascending.value ? 1 : -1) * (a[sort.value] - b[sort.value])
-  const regular = champions.value.filter((champion) => !rare.value.includes(champion))
-  return [...regular.toSorted(order), ...(unfolded.value ? rare.value.toSorted(order) : [])]
+  const direction = ascending.value ? 1 : -1
+  const sorted = champions.value.toSorted((a, b) => direction * (a[sort.value] - b[sort.value]))
+  const regular = sorted.filter((champion) => !rare.value.includes(champion))
+  return unfolded.value ? [...regular, ...sorted.filter((champion) => rare.value.includes(champion))] : regular
 })
 </script>
 

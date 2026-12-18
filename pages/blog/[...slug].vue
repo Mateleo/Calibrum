@@ -8,7 +8,9 @@ if (!page.value) throw createError({ statusCode: 404, statusMessage: "Article no
 const { data: previous } = await useAsyncData(`before${path}`, async () => {
   const all = await queryCollection("content").select("path", "title", "date").all()
   const time = (date: string) => parseArticleDate(date).getTime()
-  return all.filter((a) => time(a.date) < time(page.value!.date)).toSorted((a, b) => time(b.date) - time(a.date))[0] ?? null
+  return (
+    all.filter((a) => time(a.date) < time(page.value!.date)).toSorted((a, b) => time(b.date) - time(a.date))[0] ?? null
+  )
 })
 const toc = computed(() => (page.value?.body.toc?.links ?? []).flatMap((link) => [link, ...(link.children ?? [])]))
 

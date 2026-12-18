@@ -58,7 +58,7 @@ const line = (list: { time: number; LPC: number }[]) =>
 function rankTick(lpc: number) {
   const { tier, division, lp } = splitLpc(lpc)
   if (division) return compact.value ? `${tier[0]} ${division}` : `${tier} ${division}`
-  return lp ? `${formatNumber(lp)} LP` : "Master"
+  return lp ? formatNumber(lp) + (compact.value ? "" : " LP") : "Master"
 }
 const ranks = computed(() => {
   const span = target.value[3] - target.value[2]

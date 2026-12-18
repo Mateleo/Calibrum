@@ -21,7 +21,6 @@ export default defineNuxtConfig({
   css: ["~/assets/css/main.css"],
 
   nitro: {
-    imports: { dirs: ["server/utils/**"] },
     // wasm: @nuxt/content highlighting; tasks: accounts:refresh
     experimental: { wasm: true, tasks: true },
     scheduledTasks: { "*/10 * * * *": ["accounts:refresh"] }
@@ -42,8 +41,9 @@ export default defineNuxtConfig({
   typescript: { tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } } },
   vite: { plugins: [tailwindcss()] },
   hooks: {
-    close: (nuxt) => {
-      if (!nuxt.options._prepare) process.exit()
+    // Without this, `nuxt build` never exits.
+    close: ({ options }) => {
+      if (!options.dev && !options._prepare) process.exit()
     }
   },
 

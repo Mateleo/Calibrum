@@ -49,7 +49,7 @@ const dayFacts = computed(() => {
         <div class="flex flex-wrap items-end gap-x-12 gap-y-6">
           <TweenNumber
             :value="recap.games"
-            class="rise text-[min(14rem,4vw+15vw)] leading-[0.8] font-semibold tracking-[-0.05em] whitespace-nowrap"
+            class="rise text-[min(14rem,4vw+15vw)] leading-[0.8] font-semibold tracking-[-0.05em] whitespace-nowrap normal-nums"
           />
           <div class="max-w-xl">
             <h2 class="big">games en {{ recap.year }}. {{ recap.persona.title }}.</h2>
@@ -82,7 +82,7 @@ const dayFacts = computed(() => {
               :class="month === recap.busiestMonth ? 'bg-foreground' : 'bg-[#86a9af]'"
               :style="{ height: `${(games / recap.months[recap.busiestMonth]) * 72}%`, '--delay': `${month * 25}ms` }"
             />
-            {{ formatDate(MONTHS[month], { month: "short" }).slice(0, 4) }}
+            {{ formatDate(MONTHS[month], { month: "short" }).replace(".", "") }}
           </div>
         </div>
         <dl class="facts">

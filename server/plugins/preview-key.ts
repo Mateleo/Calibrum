@@ -9,13 +9,13 @@ export default defineNitroPlugin(({ h3App }) => {
   const gate = defineEventHandler((event) => {
     setResponseHeaders(event, { "X-Robots-Tag": "noindex, nofollow", "Referrer-Policy": "no-referrer" })
     const url = getRequestURL(event)
-    if (url.pathname === "/api/health") return
+    if (url.pathname === "/api/health") return undefined
     if (url.searchParams.get("key") === PREVIEW_KEY) {
       setCookie(event, "preview", PREVIEW_KEY, { httpOnly: true, secure: true, sameSite: "lax", maxAge: 7_776_000 })
       url.searchParams.delete("key")
       return sendRedirect(event, url.pathname.replace(/^\/+/, "/") + url.search)
     }
-    if (getCookie(event, "preview") === PREVIEW_KEY) return
+    if (getCookie(event, "preview") === PREVIEW_KEY) return undefined
     setResponseStatus(event, 401)
     return "Aperçu privé : ouvre le lien complet qu'on t'a envoyé."
   })

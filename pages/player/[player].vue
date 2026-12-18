@@ -1,6 +1,6 @@
 <script lang="ts" setup>
-const route = useRoute("player-player")
-const { data: player, error } = await useFetch(() => `/api/player/${encodeURIComponent(route.params.player)}`)
+const route = useRoute()
+const { data: player, error } = await useFetch(() => `/api/player/${encodeURIComponent(String(route.params.player))}`)
 if (error.value || !player.value) {
   throw createError({ statusCode: error.value?.statusCode ?? 404, statusMessage: "Player not found", fatal: true })
 }

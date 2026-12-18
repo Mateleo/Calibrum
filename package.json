@@ -18,7 +18,6 @@
     "@nuxt/content": "^3.17.0",
     "@prisma/client": "6.19.3",
     "@tailwindcss/vite": "^4.3.5",
-    "dayjs": "^1.11.23",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
