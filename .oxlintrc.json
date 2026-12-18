@@ -19,5 +19,5 @@
     "builtin": true,
     "browser": true
   },
-  "ignorePatterns": [".nuxt", ".output", "dist", "node_modules"]
+  "ignorePatterns": [".nuxt", ".output", "dist", "node_modules", ".agents", ".claude", ".taste-skill", ".redesign"]
 }

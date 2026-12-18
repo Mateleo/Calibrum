@@ -7,5 +7,16 @@
     "stylesheet": "./assets/css/main.css",
     "functions": ["cn", "cva"]
   },
-  "ignorePatterns": [".nuxt", ".output", "dist", "pnpm-lock.yaml", "public", "data"]
+  "ignorePatterns": [
+    ".nuxt",
+    ".output",
+    "dist",
+    "pnpm-lock.yaml",
+    "public",
+    "data",
+    ".agents",
+    ".claude",
+    ".taste-skill",
+    ".redesign"
+  ]
 }

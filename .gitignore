@@ -11,3 +11,12 @@ changelog.md
 .data
 .vscode
 generated
+
+# taste-skill: installed locally, not versioned
+.agents/skills/design-taste-frontend
+.agents/skills/taste-copywriting
+.claude/skills/design-taste-frontend
+.claude/skills/taste-copywriting
+.taste-skill
+# redesign mock: holds a snapshot of member data
+.redesign
