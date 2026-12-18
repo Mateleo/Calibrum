@@ -7,7 +7,7 @@ const { data: recap, status } = useFetch(() => `/api/wrapped/${encodeURIComponen
   lazy: true
 })
 const { data: players } = useFetch("/api/search", { key: "players", lazy: true, default: () => [] })
-const iconOf = (name: string) => players.value.find((player) => player.name === name)?.profileIcon
+const iconOf = (name: string) => players.value.find((player) => player.name === name)?.profileIcon ?? "/img/logo.png"
 
 const MONTHS = Array.from({ length: 12 }, (_, month) => new Date(Date.UTC(2026, month, 15)))
 /** The API writes numbers like "-12" or "49,6%". */

@@ -17,6 +17,7 @@ export default defineNitroPlugin(({ h3App }) => {
     }
     if (getCookie(event, "preview") === PREVIEW_KEY) return undefined
     setResponseStatus(event, 401)
+    setResponseHeader(event, "Content-Type", "text/plain; charset=utf-8")
     return "Aperçu privé : ouvre le lien complet qu'on t'a envoyé."
   })
   // First in the stack: the static file handler would otherwise answer before any middleware.
