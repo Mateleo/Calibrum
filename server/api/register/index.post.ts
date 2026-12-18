@@ -7,35 +7,28 @@ const RegisterBodySchema = z.object({
   role: z.enum(["top", "jungle", "mid", "adc", "support"])
 })
 
-export type RegisterBody = z.infer<typeof RegisterBodySchema>
-
 export default defineEventHandler(async (event) => {
-  const player = await readBody<RegisterBody>(event)
-  try {
-    RegisterBodySchema.parse(player)
-  } catch (error) {
-    return { error: "incorrect data type" }
-  }
-  player.accounts = player.accounts
-    .flatMap((account) => {
-      return account.split(",")
-    })
+  const parsed = RegisterBodySchema.safeParse(await readBody(event))
+  if (!parsed.success) return { error: "incorrect data type" }
+
+  const player = parsed.data
+  const accounts = player.accounts
+    .flatMap((account) => account.split(","))
     .map((acc) => decodeURI(acc).replace(/\s/g, ""))
-  console.log(player)
-  const registeredPlayer = await registerOrUpdatePlayer(player)
+
+  const decodedName = decodeURI(player.name)
+  const registeredPlayer = await prisma.player.upsert({
+    where: { discordId: player.discordId },
+    create: { discordId: player.discordId, name: decodedName, role: player.role },
+    update: { name: decodedName, role: player.role }
+  })
 
   const registeredAccounts = []
-
-  for (const account of player.accounts) {
+  for (const account of accounts) {
     const [name, tag] = account.split("#")
     const registeredAccount = await registerAccount(name, tag, player.discordId)
-    if (registeredAccount) {
-      registeredAccounts.push(await fetchAccountData(registeredAccount.id))
-    }
+    registeredAccounts.push(await fetchAccountData(registeredAccount.id))
   }
 
-  return {
-    player: registeredPlayer,
-    accounts: registeredAccounts
-  }
+  return { player: registeredPlayer, accounts: registeredAccounts }
 })

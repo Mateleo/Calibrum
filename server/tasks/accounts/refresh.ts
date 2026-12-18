@@ -1,12 +1,18 @@
 export default defineTask({
   meta: { description: "Refresh every tracked account from the Riot API" },
   async run() {
-    const accounts = (await getAccounts()).toSorted(() => Math.random() - 0.5)
+    if (!hasRiotKey()) return { result: 0 }
+
+    const accounts = (await prisma.account.findMany({ select: { id: true, name: true } })).toSorted(
+      () => Math.random() - 0.5
+    )
     for (const account of accounts) {
       try {
         await fetchAccountData(account.id)
       } catch (error) {
-        console.log(`[CRON] [fetchAccountData] ${account.name}`, (error as { statusCode?: number }).statusCode)
+        const statusCode =
+          typeof error === "object" && error !== null && "statusCode" in error ? error.statusCode : error
+        console.error(`[CRON] [fetchAccountData] ${account.name}`, statusCode)
       }
       await new Promise((resolve) => setTimeout(resolve, 2000))
     }
