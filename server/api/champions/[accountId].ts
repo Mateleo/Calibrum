@@ -1,27 +1,13 @@
-import { Season } from "@prisma/client"
-import {
-  getChampionStatsByAccount,
-  getCommunityChampionStats,
-  withCommunityComparison
-} from "~/server/utils/champions/champions"
-
 export default defineEventHandler(async (event) => {
-  const accountId = getRouterParam(event, "accountId")
-  if (!accountId) {
-    throw createError({
-      statusCode: 400,
-      statusMessage: "accountId is required"
-    })
-  }
-
-  const season = useRuntimeConfig().CURRENT_SEASON as Season
+  const accountId = getRouterParam(event, "accountId")!
+  const season = currentSeason()
 
   const [accountChampions, communityChampions] = await Promise.all([
     getChampionStatsByAccount(accountId, season),
     getCommunityChampionStats(season)
   ])
 
-  const champions = withCommunityComparison(accountChampions, communityChampions ?? {}, accountId)
+  const champions = withCommunityComparison(accountChampions, communityChampions, accountId)
 
   const totalGames = champions.reduce((sum, champion) => sum + champion.games, 0)
   const wins = champions.reduce((sum, champion) => sum + champion.wins, 0)

@@ -1,39 +1,22 @@
-import type { Season } from "@prisma/client"
+import { eq, inArray } from "drizzle-orm"
+import { accounts, lpUpdates, players, type Season } from "../../../db/schema"
 
 /** Each wrapped covers the ranked season(s) of that year, not the calendar year. */
 const WRAPPED_SEASONS: Record<number, Season[]> = { 2024: ["S142", "S143"], 2025: ["S15"], 2026: ["S16"] }
 
 const loadWrapped = defineCachedFunction(
   async (year: number) => {
-    const players = await prisma.player.findMany({
-      select: {
-        name: true,
-        role: true,
-        Account: {
-          select: {
-            LpUpdate: {
-              where: { season: { in: WRAPPED_SEASONS[year] } },
-              select: {
-                date: true,
-                lastUpdateDiff: true,
-                isDodge: true,
-                LPC: true,
-                tier: true,
-                rank: true,
-                LP: true,
-                championId: true,
-                championName: true,
-                kill: true,
-                death: true,
-                assist: true
-              }
-            }
-          }
-        }
-      }
-    })
+    const rows = await db
+      .select({ player: players, update: lpUpdates })
+      .from(lpUpdates)
+      .innerJoin(accounts, eq(accounts.id, lpUpdates.accountId))
+      .innerJoin(players, eq(players.discordId, accounts.playerDiscordId))
+      .where(inArray(lpUpdates.season, WRAPPED_SEASONS[year]))
     const wrapped = computeWrapped(
-      players.map((p) => ({ name: p.name, role: p.role, updates: p.Account.flatMap((a) => a.LpUpdate) })),
+      [...Map.groupBy(rows, ({ player }) => player.discordId).values()].map((games) => ({
+        ...games[0].player,
+        updates: games.map(({ update }) => update)
+      })),
       year
     )
     return Object.fromEntries([...wrapped].map(([name, recap]) => [name.toLowerCase(), recap]))

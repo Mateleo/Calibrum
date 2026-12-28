@@ -1,7 +1,7 @@
 export default defineTask({
   meta: { description: "Refresh every tracked account from the Riot API" },
   async run() {
-    const accounts = (await getAccounts()).toSorted(() => Math.random() - 0.5)
+    const accounts = (await db.query.accounts.findMany()).toSorted(() => Math.random() - 0.5)
     for (const account of accounts) {
       try {
         await fetchAccountData(account.id)

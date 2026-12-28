@@ -2,7 +2,7 @@ import tailwindcss from "@tailwindcss/vite"
 
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: ["@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@vueuse/nuxt", "@nuxtjs/seo", "@nuxt/content", "shadcn-nuxt"],
+  modules: ["@nuxt/fonts", "@nuxt/icon", "@nuxt/image", "@vueuse/nuxt", "@nuxtjs/seo", "@nuxt/content"],
 
   runtimeConfig: {
     RIOT_API_KEY: process.env.NUXT_RIOT_API_KEY,
@@ -79,7 +79,13 @@ export default defineNuxtConfig({
     }
   },
   typescript: {
-    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } }
+    tsConfig: {
+      compilerOptions: { noUncheckedIndexedAccess: false },
+      // @ts-expect-error TypeScript 7.1 option, not in the TSConfig type yet
+      contentMappers: [
+        { package: "@vue/content-mapper", include: ["../*.vue", "../{components,layouts,pages}/**/*.vue"] }
+      ]
+    }
   },
   vite: {
     plugins: [tailwindcss()]

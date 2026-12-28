@@ -1,18 +1,11 @@
 <script setup lang="ts">
-import dayjs from "dayjs"
-const { data: predictions } = await useLazyFetch("/api/predictions")
+// not awaited by the server: right after a deploy, computing them takes over 30 seconds
+const { data: predictions } = useLazyFetch("/api/predictions", { server: false })
 
-const filtered = computed(() => {
-  if (predictions.value) {
-    predictions.value.sort((a, b) => a.prediction - b.prediction)
-
-    let bestObjects = predictions.value.slice(-4).reverse() // Get last 4 and reverse to have highest first
-    let worstObjects = predictions.value.slice(0, 4) // Get first 4
-
-    let combinedArray = [...bestObjects, ...worstObjects.reverse()]
-
-    return combinedArray
-  }
+/** The 4 best then the 4 worst, from the highest to the lowest. */
+const shown = computed(() => {
+  const all = predictions.value ?? []
+  return [...all.slice(0, 4), ...all.slice(-4)]
 })
 </script>
 
@@ -21,7 +14,8 @@ const filtered = computed(() => {
     <div v-if="predictions?.length === 0">No predictions</div>
     <div
       v-else
-      v-for="account in filtered"
+      v-for="(account, index) in shown"
+      :key="index"
       class="flex flex-nowrap items-center justify-between border-b-2 border-gray-900 px-3 py-2 last:border-b-0 last:pb-0"
     >
       <div class="py-1">

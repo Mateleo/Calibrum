@@ -12,14 +12,9 @@ import {
   LineElement,
   PointElement
 } from "chart.js"
-import { type LpUpdateResponse } from "~/utils/types"
 import zoomPlugin from "chartjs-plugin-zoom"
 
 ChartJS.register(Title, Tooltip, Legend, BarElement, CategoryScale, LinearScale, PointElement, LineElement, zoomPlugin)
-
-interface Props {
-  lpUpdates: (LpUpdateResponse & { prediction: boolean })[]
-}
 
 const rankColors = {
   IRON: "#3f302c",
@@ -34,7 +29,7 @@ const rankColors = {
   CHALLENGER: "#54d4e6"
 }
 
-const props = defineProps<Props>()
+const props = defineProps<{ lpUpdates: (LpUpdateResponse & { prediction: boolean })[] }>()
 
 const actualData = computed(() => props.lpUpdates.map((update) => (update.prediction ? null : update.LPC)))
 const predictionData = computed(() => {
@@ -43,48 +38,9 @@ const predictionData = computed(() => {
 })
 const peakLpc = computed(() => Math.max(...props.lpUpdates.map((update) => update.LPC), 0))
 
-function LPCtoString(LPC: number) {
-  let rank = ""
-  let tier = ""
-  if (LPC >= 2800) {
-    tier = "MASTER"
-    rank = "I"
-    LPC -= 2800
-    return `${LPC}LP`
-  } else if (LPC >= 2400) {
-    tier = "DIAMOND"
-    LPC -= 2400
-  } else if (LPC >= 2000) {
-    tier = "EMERALD"
-    LPC -= 2000
-  } else if (LPC >= 1600) {
-    tier = "PLATINUM"
-    LPC -= 1600
-  } else if (LPC >= 1200) {
-    tier = "GOLD"
-    LPC -= 1200
-  } else if (LPC >= 800) {
-    tier = "SILVER"
-    LPC -= 800
-  } else if (LPC >= 400) {
-    tier = "BRONZE"
-    LPC -= 400
-  } else {
-    tier = "IRON"
-  }
-  if (LPC >= 300) {
-    rank = "1"
-    LPC -= 300
-  } else if (LPC >= 200) {
-    rank = "2"
-    LPC -= 200
-  } else if (LPC >= 100) {
-    rank = "3"
-    LPC -= 100
-  } else {
-    rank = "4"
-  }
-  return `${tier.charAt(0)}${rank} ${LPC}LP`
+function formatLPC(LPC: number) {
+  const { tier, rank, LP } = fromLPC(LPC)
+  return tier === "MASTER" ? `${LP}LP` : `${tier[0]}${4 - RANKS.indexOf(rank)} ${LP}LP`
 }
 </script>
 <template>
@@ -162,14 +118,11 @@ function LPCtoString(LPC: number) {
               },
               caretPadding: 8,
               callbacks: {
-                title: (TooltipItem) => {
-                  return `${props.lpUpdates.at(TooltipItem[0].dataIndex)?.tier.charAt(0)} ${
-                    props.lpUpdates.at(TooltipItem[0].dataIndex)?.rank
-                  }  ${props.lpUpdates.at(TooltipItem[0].dataIndex)?.LP}LP`
+                title: ([item]) => {
+                  const { tier, rank, LP } = props.lpUpdates[item.dataIndex]
+                  return `${tier[0]} ${rank}  ${LP}LP`
                 },
-                label: (TooltipItem) => {
-                  return TooltipItem.label
-                }
+                label: (item) => item.label
               }
             }
           },
@@ -181,9 +134,7 @@ function LPCtoString(LPC: number) {
             },
             y: {
               ticks: {
-                callback: (value, index, ticks) => {
-                  return LPCtoString(parseInt(value.toString()))
-                },
+                callback: (value) => formatLPC(Number(value)),
                 stepSize: 50
               },
               suggestedMax: peakLpc + 15

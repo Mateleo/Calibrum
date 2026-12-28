@@ -8,20 +8,14 @@ WORKDIR /app
 # Enable pnpm via corepack
 RUN corepack enable pnpm
 
-# Copy package management files (pnpm-workspace.yaml carries the allowed build scripts for pnpm 11)
+# Copy package management files (pnpm-workspace.yaml carries the allowed build scripts)
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-
-# Copy Prisma schema (needed for installation/generation)
-COPY prisma ./prisma/
 
 # Install dependencies
 RUN pnpm install --frozen-lockfile
 
 # Copy the rest of the application code
 COPY . .
-
-# Generate Prisma client
-RUN pnpm exec prisma generate
 
 # Build the Nuxt project
 RUN pnpm run build
@@ -34,7 +28,6 @@ FROM node:24-bullseye AS runner
 WORKDIR /app
 
 COPY --from=builder --chown=node:node /app/.output ./.output
-COPY --from=builder --chown=node:node /app/prisma ./prisma
 
 # Expose the port that the application will run on
 EXPOSE 3000

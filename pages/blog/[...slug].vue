@@ -27,7 +27,7 @@ const previousArticle = computed(() => {
   if (!allArticles.value) return null
   const previous = allArticles.value
     .filter((article) => parseArticleDate(article.date).isBefore(givenDate))
-    .sort((a, b) => parseArticleDate(b.date).diff(parseArticleDate(a.date)))[0]
+    .toSorted((a, b) => parseArticleDate(b.date).diff(parseArticleDate(a.date)))[0]
 
   return previous || null
 })
@@ -36,7 +36,7 @@ const nextArticle = computed(() => {
   if (!allArticles.value) return null
   const next = allArticles.value
     .filter((article) => parseArticleDate(article.date).isAfter(givenDate))
-    .sort((a, b) => parseArticleDate(a.date).diff(parseArticleDate(b.date)))[0]
+    .toSorted((a, b) => parseArticleDate(a.date).diff(parseArticleDate(b.date)))[0]
 
   return next || null
 })

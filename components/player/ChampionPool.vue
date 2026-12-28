@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import dayjs from "dayjs"
-import type { ChampionPoolResponse, ChampionStatResponse } from "~/utils/types"
 
 const props = defineProps<{ accountId: string }>()
 
@@ -74,7 +73,7 @@ const highlights = computed<Highlight[]>(() => {
     })
   }
 
-  const printer = [...eligible].sort((a, b) => b.netLp - a.netLp)[0]
+  const printer = eligible.toSorted((a, b) => b.netLp - a.netLp)[0]
   if (printer && printer.netLp > 0) {
     used.add(printer.championId)
     result.push({
@@ -88,7 +87,7 @@ const highlights = computed<Highlight[]>(() => {
     })
   }
 
-  const cursed = [...eligible].sort((a, b) => a.netLp - b.netLp)[0]
+  const cursed = eligible.toSorted((a, b) => a.netLp - b.netLp)[0]
   if (cursed && cursed.netLp < 0 && !used.has(cursed.championId)) {
     used.add(cursed.championId)
     result.push({
@@ -102,9 +101,9 @@ const highlights = computed<Highlight[]>(() => {
     })
   }
 
-  const gem = [...eligible]
+  const gem = eligible
     .filter((c) => !used.has(c.championId) && c.winrate >= 60)
-    .sort((a, b) => b.winrate - a.winrate)[0]
+    .toSorted((a, b) => b.winrate - a.winrate)[0]
   if (gem) {
     used.add(gem.championId)
     result.push({
@@ -172,7 +171,7 @@ const poolSplit = computed(() => {
 })
 
 const sortChampions = (champions: ChampionStatResponse[]) =>
-  [...champions].sort((a, b) => (sortAsc.value ? 1 : -1) * (a[sortKey.value] - b[sortKey.value]))
+  champions.toSorted((a, b) => (sortAsc.value ? 1 : -1) * (a[sortKey.value] - b[sortKey.value]))
 
 const visibleChampions = computed(() => [
   ...sortChampions(poolSplit.value.main),

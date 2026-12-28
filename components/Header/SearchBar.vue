@@ -1,30 +1,19 @@
 <script lang="ts" setup>
-import { PlayerRank } from "#components"
-import type { Account, Player } from "@prisma/client"
 import Fuse from "fuse.js"
 
-let search = ref("")
-let results = ref<
-  (Player & {
-    Account: Account[]
-  })[]
->([])
-const { data: players } = await useFetch("/api/search")
-
-const options = {
-  includeScore: true,
-  keys: ["name", "Account.name"]
-}
+const { data: players } = await usePlayers()
+const search = ref("")
+const results = ref<NonNullable<typeof players.value>>([])
 
 function fuzzySearch() {
-  const fuse = new Fuse(players.value ?? [], options)
+  const fuse = new Fuse(players.value ?? [], { keys: ["name", "Account.name"] })
   results.value = fuse.search(search.value).map((item) => item.item)
 }
 
 const target = ref(null)
 const target2 = ref(null)
 
-const { x, y, isOutside } = useMouseInElement(target)
+const { isOutside } = useMouseInElement(target)
 const { focused } = useFocus(target2)
 
 function flush() {
@@ -32,16 +21,8 @@ function flush() {
   search.value = ""
 }
 
-watch(focused, () => {
-  if (isOutside.value && !focused.value) {
-    flush()
-  }
-})
-
-watch(isOutside, () => {
-  if (isOutside.value && !focused.value) {
-    flush()
-  }
+watch([focused, isOutside], () => {
+  if (isOutside.value && !focused.value) flush()
 })
 </script>
 
@@ -68,7 +49,7 @@ watch(isOutside, () => {
           <div v-if="players && results.length > 0" class="mt-2">
             <button
               @click="(navigateTo(`/player/${player.name}`), flush())"
-              v-for="(player, index) in results.slice(0, 4)"
+              v-for="player in results.slice(0, 4)"
               class="flex w-full rounded-md p-1 focus-within:bg-white/5 hover:bg-white/5"
             >
               <div class="flex items-center p-2">
@@ -83,18 +64,6 @@ watch(isOutside, () => {
                 <div>
                   {{ player.Account[0].name }}
                 </div>
-              </div>
-              <div class="flex max-w-[300px] grow items-center justify-end">
-                <!-- <div class="flex flex-col justify-center">
-                  <img
-                    class="m-auto h-[50px] w-[90px] object-cover"
-                    :src="`img/new_emblems/${player.Account[0].tier ?? 'IRON'}.png`"
-                    alt=""
-                  />
-                  <p class="text-md text-center font-semibold leading-none">
-                    {{ player.Account[0].rank }} - {{ player.Account[0].LP }}
-                  </p>
-                </div> -->
               </div>
             </button>
           </div>

@@ -16,7 +16,7 @@ const { data: lastGames } = await useFetch("/api/lastgames")
           sizes="48px"
           quality="80"
           format="webp"
-          :src="`https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/${game.championId}.png`"
+          :src="getChampionIconUrl(game.championId)"
           class="size-12 rounded-lg"
         />
         <div class="flex flex-col">
