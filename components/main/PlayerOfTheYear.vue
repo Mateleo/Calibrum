@@ -1,5 +1,6 @@
 <script setup lang="ts">
-const { data: player } = await useLazyFetch("/api/player/Saxuralle")
+const { data: players } = await usePlayers()
+const player = computed(() => players.value?.find(({ name }) => name === "Saxuralle"))
 </script>
 <template>
   <CommonInnerTitleSection v-if="player" title="Player of the Year 2026">
@@ -10,7 +11,7 @@ const { data: player } = await useLazyFetch("/api/player/Saxuralle")
           quality="70"
           format="webp"
           class="size-[70px] rounded-lg"
-          :src="player.accounts[0].profileIcon"
+          :src="player.Account[0].profileIcon"
         />
         <div class="flex flex-col items-start gap-2">
           <p class="transition-all ease-in group-hover:text-sky-500">

@@ -1,9 +1,4 @@
 export default defineEventHandler(async () => {
-  const accounts = await getAccounts()
-
-  for (const account of accounts) {
-    await fetchAccountData(account.id)
-  }
-
+  for (const { id } of await db.query.accounts.findMany()) await fetchAccountData(id)
   return { response: "accounts updated" }
 })

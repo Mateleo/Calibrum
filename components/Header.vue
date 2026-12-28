@@ -13,7 +13,7 @@ const snow = useSnow()
           <div class="w-[42px] md:ml-2">
             <NuxtImg src="img/logo.png" sizes="64px" format="webp" quality="70"></NuxtImg>
           </div>
-          <div class="hidden flex-row-reverse px-2 md:flex" to="/">
+          <div class="hidden flex-row-reverse px-2 md:flex">
             <h1 class="hidden text-3xl font-semibold md:block">Calibrum</h1>
           </div>
         </NuxtLink>

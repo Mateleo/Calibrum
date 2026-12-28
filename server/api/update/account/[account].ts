@@ -1,22 +1,11 @@
+import { ilike } from "drizzle-orm"
+import { accounts } from "../../../db/schema"
+
 export default defineEventHandler(async (event) => {
-  const params = event.context.params
-
-  if (!params) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `params not found`
-    })
-  }
-
-  const account = await getAccountByName(decodeURIComponent(params.account))
-
-  if (!account) {
-    throw createError({
-      statusCode: 500,
-      statusMessage: `account ${params.account} not found`
-    })
-  }
+  const name = getRouterParam(event, "account", { decode: true })!
+  const account = await db.query.accounts.findFirst({ where: ilike(accounts.name, name) })
+  if (!account) throw createError({ statusCode: 500, statusMessage: `account ${encodeURI(name)} not found` })
 
   await fetchAccountData(account.id)
-  return { response: `account ${params.account} updated` }
+  return { response: `account ${encodeURI(name)} updated` }
 })

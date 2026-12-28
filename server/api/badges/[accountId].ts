@@ -1,57 +1,35 @@
-import { Season } from "@prisma/client"
-import { computeStreak, getGamesCountByAccountByDay } from "~/server/utils/lp_updates/lp_updates"
+import { and, desc, eq, gte } from "drizzle-orm"
+import { lpUpdates } from "../../db/schema"
 
 export default defineEventHandler(async (event) => {
-  const accountId = getRouterParam(event, "accountId")
-  if (!accountId) return []
+  const ofAccount = and(
+    eq(lpUpdates.accountId, getRouterParam(event, "accountId")!),
+    eq(lpUpdates.season, currentSeason())
+  )
 
-  const currentSeason = useRuntimeConfig().CURRENT_SEASON as Season
-  const account = await prisma.account.findUnique({
-    where: { id: accountId },
-    select: { id: true }
-  })
-  if (!account) return []
-
-  const [recentUpdates, gamesCount, isChallengerThisSeason] = await Promise.all([
-    prisma.lpUpdateS142.findMany({
-      where: {
-        accountId,
-        season: currentSeason,
-        lastUpdateDiff: { not: 0 },
-        OR: [{ isDodge: false }, { isDodge: null }]
-      },
-      orderBy: { date: "desc" },
-      take: 20,
-      select: { lastUpdateDiff: true }
-    }),
-    getGamesCountByAccountByDay(accountId, 1),
-    prisma.lpUpdateS142.findFirst({
-      where: {
-        accountId,
-        tier: "CHALLENGER",
-        season: currentSeason
-      },
-      select: { id: true }
-    })
+  const [recentUpdates, gamesCount, challengerUpdates] = await Promise.all([
+    db
+      .select({ diff: lpUpdates.lastUpdateDiff })
+      .from(lpUpdates)
+      .where(and(ofAccount, isRealGame))
+      .orderBy(desc(lpUpdates.date))
+      .limit(20),
+    db.$count(lpUpdates, and(ofAccount, isRealGame, gte(lpUpdates.date, daysAgo(1)))),
+    db.$count(lpUpdates, and(ofAccount, eq(lpUpdates.tier, "CHALLENGER")))
   ])
 
   const badges: Array<{ icon: string; count: number; message: string }> = []
-  const streak = computeStreak(recentUpdates.map((update) => update.lastUpdateDiff).reverse())
+  const isWinning = recentUpdates[0]?.diff > 0
+  const streakEnd = recentUpdates.findIndex(({ diff }) => diff > 0 !== isWinning)
+  const streak = streakEnd === -1 ? recentUpdates.length : streakEnd
 
-  if (streak.currentStreak >= 3 && streak.win) {
+  if (streak >= 3) {
     badges.push({
-      icon: "🔥",
-      count: Math.floor(streak.currentStreak / 3),
-      message: `A gagné ${streak.currentStreak} games d'affilées`
-    })
-  } else if (streak.currentStreak >= 3) {
-    badges.push({
-      icon: "😰",
-      count: Math.floor(streak.currentStreak / 3),
-      message: `A perdu ${streak.currentStreak} games d'affilées`
+      icon: isWinning ? "🔥" : "😰",
+      count: Math.floor(streak / 3),
+      message: `A ${isWinning ? "gagné" : "perdu"} ${streak} games d'affilées`
     })
   }
-
   if (gamesCount >= 6) {
     badges.push({
       icon: "🚿",
@@ -59,14 +37,8 @@ export default defineEventHandler(async (event) => {
       message: `A joué ${gamesCount} games dans les dernières 24 heures`
     })
   }
-
-  if (isChallengerThisSeason) {
-    badges.push({
-      icon: "⚜️",
-      count: 1,
-      message: `Est passé Challenger cette saison, rien que ça !`
-    })
+  if (challengerUpdates > 0) {
+    badges.push({ icon: "⚜️", count: 1, message: `Est passé Challenger cette saison, rien que ça !` })
   }
-
   return badges
 })

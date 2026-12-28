@@ -1,68 +1,7 @@
 <script setup lang="ts">
-import type { Rank, Tier } from "@prisma/client"
 import dayjs from "dayjs"
-import type { AccountWithLpUpdatesResponse, LpUpdateResponse } from "~/utils/types"
 
-export interface AccountProps {
-  account: AccountWithLpUpdatesResponse
-  prediction?: number[]
-}
-
-function LPCtoObject(LPC: number) {
-  let tier = ""
-  let rank = ""
-
-  if (LPC >= 2800) {
-    tier = "MASTER"
-    rank = "I"
-    LPC -= 2800
-  } else if (LPC >= 2400) {
-    tier = "DIAMOND"
-    LPC -= 2400
-  } else if (LPC >= 2000) {
-    tier = "EMERALD"
-    LPC -= 2000
-  } else if (LPC >= 1600) {
-    tier = "PLATINUM"
-    LPC -= 1600
-  } else if (LPC >= 1200) {
-    tier = "GOLD"
-    LPC -= 1200
-  } else if (LPC >= 800) {
-    tier = "SILVER"
-    LPC -= 800
-  } else if (LPC >= 400) {
-    tier = "BRONZE"
-    LPC -= 400
-  } else {
-    tier = "IRON"
-  }
-
-  if (tier !== "MASTER") {
-    if (LPC >= 300) {
-      rank = "I"
-      LPC -= 300
-    } else if (LPC >= 200) {
-      rank = "II"
-      LPC -= 200
-    } else if (LPC >= 100) {
-      rank = "III"
-      LPC -= 100
-    } else {
-      rank = "IV"
-    }
-  }
-
-  return {
-    tier: tier,
-    rank: rank,
-    LP: LPC
-  }
-}
-
-const props = withDefaults(defineProps<AccountProps>(), {
-  prediction: () => []
-})
+const props = defineProps<{ account: AccountResponse; prediction: number[] }>()
 const { account } = toRefs(props)
 
 const currentRankUpdate = computed(() => {
@@ -71,7 +10,7 @@ const currentRankUpdate = computed(() => {
 
   if (account.value.tier && account.value.rank) {
     return {
-      date: new Date(),
+      date: new Date().toISOString(),
       tier: account.value.tier,
       rank: account.value.rank,
       LP: account.value.LP ?? 0
@@ -89,32 +28,23 @@ const peakRankUpdate = computed(() => {
   )
 })
 
-const chartUpdates = computed<(LpUpdateResponse & { prediction: boolean })[]>(() => {
-  const lpUpdates = [...account.value.lpUpdates].reverse().map((update) => ({ ...update, prediction: false }))
+const chartUpdates = computed(() => {
+  const lpUpdates = account.value.lpUpdates.toReversed().map((update) => ({ ...update, prediction: false }))
   const latestUpdate = lpUpdates.at(-1)
 
   if (!latestUpdate || lpUpdates.length <= 20) return lpUpdates
 
   const predictedUpdates = props.prediction.map((prediction, index) => {
-    const predictedRank = LPCtoObject(prediction)
-
+    const { tier, rank, LP } = fromLPC(prediction)
     return {
       ...latestUpdate,
       date: dayjs(latestUpdate.date)
         .add(index + 1, "day")
-        .toDate(),
-      tier: predictedRank.tier as Tier,
-      rank: predictedRank.rank as Rank,
-      LP: Math.floor(predictedRank.LP),
+        .toISOString(),
+      tier,
+      rank,
+      LP: Math.floor(LP),
       LPC: prediction,
-      lastUpdateDiff: 0,
-      isDodge: null,
-      championName: null,
-      championId: null,
-      matchId: null,
-      kill: null,
-      death: null,
-      assist: null,
       prediction: true
     }
   })

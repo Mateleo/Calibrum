@@ -1,24 +1,13 @@
-import type { Season } from "@prisma/client"
+import { asc, eq } from "drizzle-orm"
+import { accounts, lpUpdates, players } from "../../db/schema"
 
 export default defineEventHandler(async () => {
-  const players = await prisma.player.findMany({
-    select: {
-      name: true
-    },
-    where: {
-      Account: {
-        some: {
-          LpUpdate: {
-            some: {
-              season: useRuntimeConfig().CURRENT_SEASON as Season
-            }
-          }
-        }
-      }
-    }
-  })
-  if (!players) {
-    return []
-  }
-  return players.map((player) => `https://calibrum.4esport.fr/player/${encodeURI(player.name)}`)
+  const active = await db
+    .selectDistinct({ name: players.name })
+    .from(players)
+    .innerJoin(accounts, eq(accounts.playerDiscordId, players.discordId))
+    .innerJoin(lpUpdates, eq(lpUpdates.accountId, accounts.id))
+    .where(eq(lpUpdates.season, currentSeason()))
+    .orderBy(asc(players.name))
+  return active.map((player) => `https://calibrum.4esport.fr/player/${encodeURI(player.name)}`)
 })

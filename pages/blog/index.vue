@@ -5,7 +5,7 @@ const { data: articles } = await useAsyncData(() => queryCollection("content").o
 
 const sortedArticles = computed(() => {
   if (!articles.value) return []
-  return [...articles.value].sort((a, b) => {
+  return articles.value.toSorted((a, b) => {
     return dayjs(b.date, "DD/MM/YYYY").unix() - dayjs(a.date, "DD/MM/YYYY").unix()
   })
 })

@@ -1,33 +1,20 @@
 <script setup lang="ts">
-import type { LpUpdate } from "@prisma/client"
 import dayjs from "dayjs"
 
-interface Props {
-  lpUpdate?: Omit<LpUpdate, "id" | "accountId" | "lastUpdateDiff" | "isDodge" | "LPC">
-  title?: string
-  wins?: number
-  losses?: number
+const props = defineProps<{
+  lpUpdate?: Pick<LpUpdateResponse, "date" | "tier" | "rank" | "LP">
+  title: string
+  wins: number
+  losses: number
   player?: string
-}
+}>()
 
-const props = withDefaults(defineProps<Props>(), {
-  lpUpdate: () => ({
-    date: new Date(),
-    LP: 1,
-    LPC: 1,
-    lastUpdateDiff: 1,
-    rank: "IV",
-    tier: "IRON"
-  }),
-  title: "Rank",
-  wins: 0,
-  losses: 0
-})
-
-const { title, losses, wins, lpUpdate, player } = toRefs(props)
+const lpUpdate = computed(
+  () => props.lpUpdate ?? ({ date: new Date().toISOString(), tier: "IRON", rank: "IV", LP: 1 } as const)
+)
 const winRate = computed(() => {
-  const games = wins.value + losses.value
-  return games === 0 ? 0 : Math.round((wins.value / games) * 1000) / 10
+  const games = props.wins + props.losses
+  return games === 0 ? 0 : Math.round((props.wins / games) * 1000) / 10
 })
 </script>
 <template>
@@ -35,9 +22,9 @@ const winRate = computed(() => {
     <CommonTitleSection :title="title" :padding="false" :player="player">
       <div class="h-[105px] overflow-hidden">
         <Transition name="fade">
-          <div class="flex items-center justify-between" :key="lpUpdate.date.toString()">
+          <div class="flex items-center justify-between" :key="lpUpdate.date">
             <NuxtImg
-              :src="`img/new_emblems/${lpUpdate.tier.toLocaleLowerCase() ?? 'iron'}.png`"
+              :src="`img/new_emblems/${lpUpdate.tier.toLocaleLowerCase()}.png`"
               sizes="160px"
               quality="70"
               format="webp"

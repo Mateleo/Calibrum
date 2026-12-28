@@ -1,55 +1,26 @@
 import dayjs from "dayjs"
+import { eq } from "drizzle-orm"
+import { lpUpdates, lpUpdatesS14 } from "../../../db/schema"
 
 export default defineEventHandler(async (event) => {
-  const accountId = getRouterParam(event, "account")
-  if (!accountId) {
-    return []
-  }
-  const lpupdatesS142 = await prisma.lpUpdateS142.findMany({
-    where: {
-      account: {
-        id: accountId
-      }
-    },
-    select: {
-      date: true
-    }
-  })
-  const lpupdatesS141 = await prisma.lpUpdateS14.findMany({
-    where: {
-      account: {
-        id: accountId
-      }
-    },
-    select: {
-      date: true
-    }
-  })
-  const lpupdates = lpupdatesS142.concat(lpupdatesS141)
-  if (lpupdates.length === 0 || !lpupdates[0].date) {
-    return []
-  }
+  const accountId = getRouterParam(event, "account")!
+  const updates = await db
+    .select({ date: lpUpdates.date })
+    .from(lpUpdates)
+    .where(eq(lpUpdates.accountId, accountId))
+    .unionAll(db.select({ date: lpUpdatesS14.date }).from(lpUpdatesS14).where(eq(lpUpdatesS14.accountId, accountId)))
+  if (updates.length === 0) return []
 
-  const startDate = dayjs().subtract(363, "day").startOf("day")
   const gamesByDate = new Map<string, number>()
-
-  for (const update of lpupdates) {
+  for (const update of updates) {
     const date = dayjs(update.date).format("YYYY-MM-DD")
     gamesByDate.set(date, (gamesByDate.get(date) ?? 0) + 1)
   }
 
-  const heatmap = []
-  const dayNames = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]
-
-  for (let offset = 0; offset < 364; offset++) {
+  const startDate = dayjs().subtract(363, "day").startOf("day").locale("en")
+  return Array.from({ length: 364 }, (_, offset) => {
     const date = startDate.add(offset, "day")
     const iso = date.format("YYYY-MM-DD")
-    heatmap.push({
-      x: iso,
-      y: dayNames[date.day()],
-      d: iso,
-      v: gamesByDate.get(iso) ?? 0
-    })
-  }
-  return heatmap
+    return { x: iso, y: date.format("dddd"), d: iso, v: gamesByDate.get(iso) ?? 0 }
+  })
 })

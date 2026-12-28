@@ -1,17 +1,11 @@
 <script lang="ts" setup>
-import type { Account } from "@prisma/client"
+const selected = defineModel<number>("selected", { required: true })
 
-const selected = defineModel<number>("selected")
-
-interface Props {
-  accounts?: Pick<Account, "name" | "profileIcon" | "sumonerLvl">[]
-}
-
-const props = defineProps<Props>()
+defineProps<{ accounts?: AccountResponse[] }>()
 </script>
 <template>
   <div class="grid grid-cols-3 gap-x-8 gap-y-4 lg:grid-cols-3 xl:grid-cols-4">
-    <button v-for="(account, index) in props.accounts" :key="account.name" class="select-text">
+    <button v-for="(account, index) in accounts" :key="account.name" class="select-text">
       <CommonSection
         class="flex items-center gap-2 rounded-md border-[1px] px-4 py-2 font-medium"
         :padding="false"

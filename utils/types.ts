@@ -1,44 +1,6 @@
-import type { Account, LpUpdateS142, Player } from "@prisma/client"
+import type { InternalApi } from "nitropack/types"
 
-export type PlayerWithAccountsReponse = PlayerResponse & {
-  accounts: AccountWithLpUpdatesResponse[]
-}
-
-export type PlayerResponse = Omit<Player, "discordId"> & { isLive?: boolean; mostPlayedChamp?: boolean }
-
-export type AccountReponse = Omit<Account, "playerDiscordId">
-
-export type LpUpdateResponse = Omit<LpUpdateS142, "id" | "accountId">
-
-export type AccountWithLpUpdatesResponse = AccountReponse & {
-  lpUpdates: LpUpdateResponse[]
-}
-
-export type ChampionStatResponse = {
-  championId: number
-  championName: string
-  games: number
-  wins: number
-  losses: number
-  winrate: number
-  avgKills: number
-  avgDeaths: number
-  avgAssists: number
-  kda: number
-  netLp: number
-  avgLp: number
-  lastPlayed: string
-  form: ("W" | "L")[]
-  community: { games: number; winrate: number; players: number } | null
-}
-
-export type ChampionPoolResponse = {
-  totalGames: number
-  wins: number
-  losses: number
-  winrate: number
-  kda: number
-  poolSize: number
-  effectivePoolSize: number
-  champions: ChampionStatResponse[]
-}
+export type AccountResponse = InternalApi["/api/player/:player"]["default"]["accounts"][number]
+export type LpUpdateResponse = AccountResponse["lpUpdates"][number]
+export type ChampionPoolResponse = InternalApi["/api/champions/:accountId"]["default"]
+export type ChampionStatResponse = ChampionPoolResponse["champions"][number]

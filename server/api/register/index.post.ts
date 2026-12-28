@@ -1,41 +1,30 @@
 import { z } from "zod"
+import { players, role as roles } from "../../db/schema"
 
 const RegisterBodySchema = z.object({
   discordId: z.string(),
   name: z.string(),
   accounts: z.array(z.string()),
-  role: z.enum(["top", "jungle", "mid", "adc", "support"])
+  role: z.enum(roles.enumValues)
 })
 
-export type RegisterBody = z.infer<typeof RegisterBodySchema>
-
 export default defineEventHandler(async (event) => {
-  const player = await readBody<RegisterBody>(event)
-  try {
-    RegisterBodySchema.parse(player)
-  } catch (error) {
-    return { error: "incorrect data type" }
-  }
-  player.accounts = player.accounts
-    .flatMap((account) => {
-      return account.split(",")
-    })
-    .map((acc) => decodeURI(acc).replace(/\s/g, ""))
-  console.log(player)
-  const registeredPlayer = await registerOrUpdatePlayer(player)
+  const { data } = RegisterBodySchema.safeParse(await readBody(event))
+  if (!data) return { error: "incorrect data type" }
 
-  const registeredAccounts = []
+  const { discordId, role } = data
+  const name = decodeURI(data.name)
+  const [player] = await db
+    .insert(players)
+    .values({ discordId, name, role })
+    .onConflictDoUpdate({ target: players.discordId, set: { name, role } })
+    .returning()
 
-  for (const account of player.accounts) {
-    const [name, tag] = account.split("#")
-    const registeredAccount = await registerAccount(name, tag, player.discordId)
-    if (registeredAccount) {
-      registeredAccounts.push(await fetchAccountData(registeredAccount.id))
-    }
+  const accounts = []
+  for (const account of data.accounts.flatMap((names) => names.split(","))) {
+    const [gameName, tag] = decodeURI(account).replace(/\s/g, "").split("#")
+    const { id } = await registerAccount(gameName, tag, discordId)
+    accounts.push(await fetchAccountData(id))
   }
-
-  return {
-    player: registeredPlayer,
-    accounts: registeredAccounts
-  }
+  return { player, accounts }
 })

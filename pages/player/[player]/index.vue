@@ -1,6 +1,5 @@
 <script lang="ts" setup>
 import dayjs from "dayjs"
-import { type PlayerWithAccountsReponse } from "~/utils/types"
 
 const route = useRoute()
 const playerName = computed(() => route.params.player as string)
@@ -10,7 +9,7 @@ const selectedAccountIndex = ref(0)
 const currentView = ref(route.query.tab === "wrapped" && isWrappedSeason() ? "wrapped" : "accounts")
 
 // --- Data Fetching ---
-const { data: player } = await useFetch<PlayerWithAccountsReponse>(`/api/player/${playerName.value}`)
+const { data: player } = await useFetch(`/api/player/${playerName.value}`)
 
 const currentAccount = computed(() => player.value?.accounts?.[selectedAccountIndex.value])
 
@@ -24,24 +23,11 @@ const { data: prediction, status: predictionStatus } = await useLazyFetch<number
 
 const currentPrediction = computed(() => (predictionStatus.value === "success" ? (prediction.value ?? []) : []))
 
-// Pre-calculate the account list for the navigation component
-const navigationAccounts = computed(
-  () =>
-    player.value?.accounts.map((account) => ({
-      name: account.name,
-      profileIcon: account.profileIcon,
-      sumonerLvl: account.sumonerLvl
-    })) ?? []
-)
-
 // Filter and slice LP updates (Logic moved out of template)
 const recentLpUpdates = computed(() => {
   if (!currentAccount.value) return []
   return currentAccount.value.lpUpdates.filter((lp) => lp.kill !== null).slice(0, 20)
 })
-
-const getChampionIconUrl = (championId: number) =>
-  `https://raw.communitydragon.org/latest/plugins/rcp-be-lol-game-data/global/default/v1/champion-icons/${championId}.png`
 
 const formatTimeFromNow = (date: string | Date) => dayjs(date).fromNow()
 
@@ -91,7 +77,7 @@ useSeoMeta({
             <!-- Loop through computed property instead of complex inline filter -->
             <div
               v-for="lpUpdate in recentLpUpdates"
-              :key="lpUpdate.matchId ?? lpUpdate.date.toString()"
+              :key="lpUpdate.matchId ?? lpUpdate.date"
               class="flex items-center justify-between gap-2"
             >
               <div class="flex gap-2">
@@ -129,7 +115,7 @@ useSeoMeta({
           <PlayerNavigation v-model="currentView" />
 
           <div v-if="currentView === 'accounts' || currentView === 'champions'" class="mt-4 text-sm font-light">
-            <PlayerAccounts :accounts="navigationAccounts" v-model:selected="selectedAccountIndex" />
+            <PlayerAccounts :accounts="player.accounts" v-model:selected="selectedAccountIndex" />
           </div>
         </div>
 

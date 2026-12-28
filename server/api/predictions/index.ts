@@ -1,43 +1,29 @@
-import dayjs from "dayjs"
+import { desc, eq, gt } from "drizzle-orm"
+import { accounts, lpUpdates, players } from "../../db/schema"
 
+/** Expected LP change of every account that played in the last 7 days, best first. */
 export default defineCachedEventHandler(
   async () => {
-    const allAccounts = await prisma.account.findMany({
-      include: {
-        LpUpdate: true,
-        player: {
-          select: {
-            name: true
-          }
-        }
-      }
-    })
-    console.log(allAccounts.length)
+    const active = await db
+      .selectDistinctOn([lpUpdates.accountId], {
+        id: accounts.id,
+        name: accounts.name,
+        player: { name: players.name },
+        LPC: lpUpdates.LPC
+      })
+      .from(lpUpdates)
+      .innerJoin(accounts, eq(accounts.id, lpUpdates.accountId))
+      .innerJoin(players, eq(players.discordId, accounts.playerDiscordId))
+      .where(gt(lpUpdates.date, daysAgo(7)))
+      .orderBy(lpUpdates.accountId, desc(lpUpdates.date))
 
-    const allAccountsFiltered = allAccounts.filter((account) => {
-      if (
-        account.LpUpdate.length > 0 &&
-        account.LpUpdate.at(-1)?.date &&
-        dayjs(account.LpUpdate.at(-1)?.date).add(7, "day") > dayjs()
-      ) {
-        return account
-      }
-    })
-
-    console.log(allAccountsFiltered.length)
-
-    let allAccountsWithPrediction = []
-    for (const account of allAccountsFiltered) {
-      const accountWithPrediction = { ...account, prediction: 0 }
-      console.log(`fetching ${account.name}`)
-      const prediction = await $fetch(`/api/AI/LPC/${account.id}`).catch(() => [])
-      if (prediction.length > 0) {
-        accountWithPrediction.prediction = Math.floor((prediction.at(-1) ?? 0) - (account.LpUpdate.at(-1)?.LPC ?? 0))
-        allAccountsWithPrediction.push(accountWithPrediction)
-      }
+    const predictions = []
+    // one at a time: the prediction service does not answer in parallel
+    for (const { id, name, player, LPC } of active) {
+      const expected = (await predictLPC(id)).at(-1)
+      if (expected !== undefined) predictions.push({ name, player, prediction: Math.floor(expected - LPC) })
     }
-    allAccountsWithPrediction.sort((a, b) => b.prediction - a.prediction)
-    return allAccountsWithPrediction
+    return predictions.toSorted((a, b) => b.prediction - a.prediction)
   },
   { maxAge: 60 * 60 * 24 }
 )
